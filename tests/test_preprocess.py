@@ -55,9 +55,18 @@ def test_english_offer():
         "datascience machinelearning"
 
 
-def test_arabic_dropped_and_empty_inputs():
-    assert clean_text("مهندس Ingénieur mécanique") == "ingenieur mecanique"
+def test_arabic_kept_normalized_and_empty_inputs():
+    # diacritics removed, أ -> ا, ة -> ه, stopwords/boilerplate (في, انتداب) dropped
+    assert clean_text("مهندس Ingénieur mécanique") == "مهندس ingenieur mecanique"
+    assert clean_text("إعلان انتداب عمّال في الإنتاج") == "عمال الانتاج"
+    assert clean_text("أستاذة التربية البدنية") == "استاذه التربيه البدنيه"
+    assert clean_text("الحصول على شهادة") == "الحصول شهاده"  # على normalized to علي, still a stopword
     assert clean_text("") == "" and clean_text(None) == ""
+
+
+def test_ligatures_and_soft_skills():
+    assert clean_text("Mise en œuvre") == "mise oeuvre"
+    assert clean_text("Esprit d'équipe, rigueur, sens de l'organisation et bonne maîtrise des outils") == ""
 
 
 def test_vectorized_and_preprocess():

@@ -36,3 +36,11 @@ Never delete or renumber items.
   Tests now include synthetic offers in the contract CSV format: `python -m tests.fake_offers <dir>` — handy to test
   your DB/portal before real scraping.
   → done 2026-11-29: noted for the pipeline (#9): re-classify rows whose `model_version` differs, reload after retraining.
+- [ ] **I8** 2026-11-29 — **Request — more training data:** first training on your 200-offer samples gives macro F1 ≈ 0.52
+  (≈ 12 offers per class is far too few; `rf`/`xgb` need more). Could you run the **Farojob archive** (`--all`,
+  ~11 700 categorised offers, F10) and a **full Keejob** scrape (~884), and send me the 2 CSVs (not via git —
+  `data/raw/` is ignored; Drive/WeTransfer, or tell me if you prefer to commit a zip)? That is what #11, #12 and
+  the real #18/#13 runs need.
+- [ ] **I9** 2026-11-29 — **Small bug (contract: `title` is required):** `keejob:250202` in `data/sample/keejob_sample.csv`
+  has an empty `title` — the offer is fully in Arabic ("إعلان انتداب …"). Maybe the Arabic title is in another HTML
+  element? `predict()` copes with it, but the portal will show an empty title.
