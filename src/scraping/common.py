@@ -12,11 +12,13 @@ import re
 import sys
 import time
 import unicodedata
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 import requests
 
 RAW_DIR = Path(__file__).resolve().parents[2] / "data" / "raw"
+LOG_DIR = Path(__file__).resolve().parents[2] / "data" / "logs"
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -43,6 +45,16 @@ if not LOGGER.handlers:  # messages go to the terminal; the pipeline also adds a
 
 def log(msg: str) -> None:
     LOGGER.info(msg)
+
+
+def log_to_file(path: str | Path) -> logging.Handler:
+    """Also write log messages, with date and time, to a rotating file (5 x 1 MB max)."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handler = RotatingFileHandler(path, maxBytes=1_000_000, backupCount=4, encoding="utf-8")
+    handler.setFormatter(logging.Formatter("%(asctime)s %(message)s", datefmt="%Y-%m-%dT%H:%M:%S"))
+    LOGGER.addHandler(handler)
+    return handler
 
 
 class PoliteSession:
