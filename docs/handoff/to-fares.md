@@ -26,3 +26,9 @@ Never delete or renumber items.
   columns as the contract) to `data/sample/<source>_sample.csv` — `data/raw/` is git-ignored so I can't get your CSVs.
   I need it to finish #7 (check the cleaning on real offers: `python -m src.ml.preprocess data/sample/keejob_sample.csv -n 5`)
   and to start #12 EDA.
+- [ ] **I7** 2026-11-29 — **Training pipeline ready** (`python -m src.ml.train`, #18). FYI for your pipeline:
+  `MODEL_VERSION` is now read from the saved model (`"none"` without model) **once at import** — after I retrain,
+  restart the pipeline/scheduler (or call `src.ml.predict.model_version()`) and re-classify rows whose `model_version`
+  changed (contract "Re-classification"). `predict()` also accepts NaN for a missing description.
+  Tests now include synthetic offers in the contract CSV format: `python -m tests.fake_offers <dir>` — handy to test
+  your DB/portal before real scraping.

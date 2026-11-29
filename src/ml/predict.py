@@ -12,9 +12,6 @@ from src.ml.preprocess import build_text
 
 MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / "classifier.joblib"
 
-# Written by A's pipeline into the `model_version` column. Set a real name (e.g. "tfidf-logreg-v1")
-# when a model is saved; "none" while no model exists.
-MODEL_VERSION = "none"
 
 
 @lru_cache(maxsize=1)
@@ -23,6 +20,19 @@ def _load_model():
         return None
     import joblib
     return joblib.load(MODEL_PATH)
+
+
+def model_version() -> str:
+    """Version of the saved model (set by src.ml.train, e.g. "tfidf-logreg-20261130-1015"); "none" without model."""
+    model = _load_model()
+    if model is None:
+        return "none"
+    return getattr(model, "model_info_", {}).get("model_version", "unknown")
+
+
+# Written by A's pipeline into the `model_version` column (contract v3). Read once at import;
+# after retraining, restart the pipeline (or call model_version()) to pick up the new version.
+MODEL_VERSION = model_version()
 
 
 def predict(title: str, description: str | None = None) -> tuple[str, float]:
