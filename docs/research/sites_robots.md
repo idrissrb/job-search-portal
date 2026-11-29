@@ -31,8 +31,11 @@ Our scrapers follow these rules, use a normal User-Agent and wait 1–2 s betwee
   (except on `/job/…` pages), `user_group_id=`, CV pages (`/resume/`, `/resumes/`), account and admin pages.
   → browse by **category pages and pagination**, never by keyword search.
 - **Sitemap:** `https://www.tanitjobs.com/sitemap_index.xml`.
-- Homepage loads with plain `requests` (no JavaScript challenge seen on 2026-11-29); Selenium may still be
-  needed for some pages.
+- Homepage loads with plain `requests` (no JavaScript challenge seen on 2026-11-29). Re-checked with the scraper:
+  listing `/jobs/?page=N` and offer pages work with plain `requests`, **Selenium not needed**.
+- Re-checked robots.txt 2026-11-29: same rules, plus `/*keyword` (all keyword-search forms), `/*user_group_id=`,
+  preview/edit pages; `searchID=` / `backPage=` allowed on `/job/…` pages only. `PetalBot` fully disallowed.
+- **Size:** `/jobs/` shows **2 834 available offers** (2026-11-29); even page 120 of ~135 holds November 2026 offers.
 
 ## Feasibility of B's targets (business understanding §1.5, §2.2)
 - **≥ 2 000 offers in the DB:** realistic. Keejob alone has ~880 active offers; Tanitjobs shows several
