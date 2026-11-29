@@ -58,7 +58,8 @@ def run_pipeline(*args: str, timeout: float = RUN_TIMEOUT) -> int:
         log(f"scheduler: run stopped after {timeout / 3600:.1f} h (timeout)")
         return -1
     minutes = (time.monotonic() - started) / 60
-    log(f"scheduler: end    exit code {code} ({PIPELINE_EXIT.get(code, 'crash')}), {minutes:.1f} min")
+    meaning = PIPELINE_EXIT.get(code) or ("stopped from outside" if code < 0 or code >= 128 else "crash")
+    log(f"scheduler: end    exit code {code} ({meaning}), {minutes:.1f} min")
     return code
 
 
@@ -101,8 +102,10 @@ def main(argv: list[str] | None = None) -> None:
     log(f"scheduler: started ({'quick' if args.quick_runs else 'full'} refresh runs"
         + (f", extra args: {' '.join(extra)}" if extra else "") + ")")
     if args.run_now:
-        # a one-off job right away, so the scheduler's own rules (one run at a time) still apply
-        scheduler.add_job(run_pipeline, args=extra, id="now", name="run at start")
+        # a one-off job right away, same mode as the refresh runs (on an empty DB a quick run fetches
+        # every detail page anyway: all offers are new); added to the scheduler so its rules still apply
+        refresh_args = ("--quick",) if args.quick_runs else ()
+        scheduler.add_job(run_pipeline, args=refresh_args + extra, id="now", name="run at start")
     now = datetime.now(ZoneInfo(TIMEZONE))
     for job in scheduler.get_jobs():
         next_time = job.trigger.get_next_fire_time(None, now)
