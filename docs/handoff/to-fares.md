@@ -15,3 +15,6 @@ Never delete or renumber items.
   that concern your part — tell me (new item) if one is not realistic: **≥ 2 000 offers** in the DB by the end,
   **auto-refresh at least every 6 h**, cross-site duplicates shown once, and polite scraping that **respects each site's
   `robots.txt`** (worth checking the 3 sites before scraping at scale).
+- [ ] **I4** 2026-11-29 — **Review needed** (shared file): PR adding the "push + PR + merge" rule to `CLAUDE.md`
+  (branch `b/merge-rule`). Own-files PRs are merged right away; PRs touching shared files or the teammate's folders
+  wait for review. Merge it if you agree, or answer with an item in `to-idriss.md`.

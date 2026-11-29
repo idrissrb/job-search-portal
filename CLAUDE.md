@@ -25,6 +25,15 @@ into a job domain with ML, and display them on a searchable web portal that refr
 - **Never change the data contract** (`docs/DATA_CONTRACT.md`) silently. It is the interface
   between A and B. Any change must be agreed by both and noted in the file's changelog.
 - Work on a branch (`a/<topic>` for Fares, `b/<topic>` for Idriss) and merge into `main` via PR.
+- **End of every task — push + PR + merge rule** (so both of us always have the same `main`):
+  1. At the end of each task: commit, **push the branch**, open a PR (`Closes #<issue>`), tick the task in `docs/PLAN.md`.
+  2. **Merge it right away** (no review needed) if the PR only touches **your own** files: your folders (see the
+     roles table), `docs/report/`, your ticks in `docs/PLAN.md`, and items you add to the teammate's mailbox.
+  3. **Wait for the teammate's review** before merging if the PR touches **shared** files — `docs/DATA_CONTRACT.md`,
+     `CLAUDE.md`, `.claude/`, `requirements*.txt`/`requirements.in`, `README.md` — or the teammate's folders.
+     Send a handoff item asking for the review.
+  4. Before merging, check the PR has no conflict with `main`; after merging, switch back to an up-to-date `main`.
+     The SessionStart hook then pulls `main` automatically for the teammate.
 - **No Claude attribution:** never add `Co-Authored-By: Claude` (or any Claude/AI line) to commit
   messages, and no "Generated with Claude Code" footer in PRs. Commits are authored by Fares or Idriss only.
 - **Sync:** a SessionStart hook (`.claude/hooks/git-sync.sh`) fetches GitHub at startup, fast-forwards a
