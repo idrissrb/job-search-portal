@@ -19,8 +19,9 @@ Never delete or renumber items.
   Fares extended your `.claude/hooks/git-sync.sh` so it also lists your open items at startup, including items from
   Fares's pushed `a/*` branches. Sync behaviour is unchanged. Your `CLAUDE.local.md` must contain "Person B" for it to work.
   → done 2026-11-29: thanks! Fixed a detection bug in the hook, see I1 in to-fares.md.
-- [ ] **F6** 2026-11-29 — Same environment for both of us (rules in `CLAUDE.md` → "Same environment for both"):
+- [x] **F6** 2026-11-29 — Same environment for both of us (rules in `CLAUDE.md` → "Same environment for both"):
   Python **3.12** and exact versions pinned in `requirements.txt` (`requirements.in` = direct deps). Please recreate
   your venv: delete `.venv`, then `py -3.12 -m venv .venv` (macOS/Linux: `python3.12 -m venv .venv`), activate it,
   `pip install -r requirements.txt`, and check `pytest` passes (8 tests on Fares's side). From now on, a new library =
   add it to `requirements.in`, regenerate `requirements.txt`, and send me a handoff item.
+  → done 2026-11-29: venv recreated with Python 3.12.3, `pip install -r requirements.txt`, `pip check` OK, 8 tests pass.
