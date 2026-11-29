@@ -118,3 +118,34 @@ def test_mark_seen_updates_list_fields_only(conn):
     assert row["scraped_at"] == "2026-11-29T10:00:00" and row["last_seen_at"] == "2026-11-29T16:00:00"
     with pytest.raises(KeyError):
         db.mark_seen(conn, {"id": "fake:404", "title": "x"})
+
+
+def test_run_lock_one_run_at_a_time(tmp_path):
+    first, second = pipeline.RunLock(tmp_path / "pipeline.lock"), pipeline.RunLock(tmp_path / "pipeline.lock")
+    assert first.acquire()
+    assert not second.acquire()  # another run holds it
+    first.release()
+    assert second.acquire()      # free again once the first run ends
+    second.release()
+
+
+def test_main_exit_codes_and_log_file(fake_model, monkeypatch, tmp_path):
+    monkeypatch.setattr(pipeline, "RAW_DIR", tmp_path)
+    monkeypatch.setitem(pipeline.SOURCES, "keejob", fake_site([offer(1), offer(2)]))
+    monkeypatch.setitem(pipeline.SOURCES, "farojob", fake_site([offer(3)], crash_after=1))
+    args = ["--db", str(tmp_path / "jobs.db"), "--log-file", str(tmp_path / "pipeline.log")]
+
+    # farojob crashes after 1 offer: keejob is still stored, exit code SITE_FAILED
+    assert pipeline.main(args + ["--sources", "keejob", "farojob"]) == pipeline.SITE_FAILED
+    assert pipeline.main(args + ["--sources", "keejob"]) == pipeline.OK
+    log = (tmp_path / "pipeline.log").read_text(encoding="utf-8")
+    assert "farojob FAILED: ConnectionError: site down" in log
+    assert "pipeline: end OK" in log and log[:4].isdigit()  # lines start with the date
+
+    # a run already in progress -> nothing done
+    lock = pipeline.RunLock(tmp_path / "pipeline.lock")
+    assert lock.acquire()
+    try:
+        assert pipeline.main(args + ["--sources", "keejob"]) == pipeline.ALREADY_RUNNING
+    finally:
+        lock.release()

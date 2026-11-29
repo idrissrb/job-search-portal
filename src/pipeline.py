@@ -14,17 +14,78 @@ from __future__ import annotations
 
 import argparse
 import csv
+import logging
+import os
 import sqlite3
+import sys
 import time
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from src import db
 from src.ml import predict as ml
 from src.scraping import farojob, keejob, tanitjobs
-from src.scraping.common import RAW_DIR, RawCsv, log
+from src.scraping.common import LOGGER, RAW_DIR, RawCsv, log
 
 BATCH = 25  # commit every BATCH offers (a crash loses at most BATCH offers in the DB; the CSV keeps them)
 SOURCES = {"keejob": keejob, "farojob": farojob, "tanitjobs": tanitjobs}
+LOG_FILE = db.DB_PATH.parent / "logs" / "pipeline.log"
+
+# Exit codes, read by the scheduler
+OK, SITE_FAILED, ALREADY_RUNNING = 0, 1, 2
+
+
+class RunLock:
+    """Only one pipeline run at a time (the 6-hourly quick run must not overlap the nightly full run).
+
+    Uses the operating system's file lock (fcntl on Linux, msvcrt on Windows): it is released
+    automatically when the process ends, even after a crash or a reboot, so a lock is never left behind.
+    """
+
+    def __init__(self, path: str | Path):
+        self.path = Path(path)
+        self._file = None
+
+    def acquire(self) -> bool:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        f = open(self.path, "a+")
+        try:
+            if os.name == "nt":
+                import msvcrt
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:  # another run holds the lock
+            f.close()
+            return False
+        f.seek(0)
+        f.truncate()
+        f.write(f"pid {os.getpid()} since {db.now_tunis()}\n")  # for humans: who holds the lock
+        f.flush()
+        self._file = f
+        return True
+
+    def release(self) -> None:
+        if self._file is None:
+            return
+        if os.name == "nt":
+            import msvcrt
+            self._file.seek(0)
+            msvcrt.locking(self._file.fileno(), msvcrt.LK_UNLCK, 1)
+        self._file.close()  # on Linux, closing the file releases the flock
+        self._file = None
+
+
+def log_to_file(path: str | Path = LOG_FILE) -> logging.Handler:
+    """Also write log messages, with date and time, to a rotating file (5 x 1 MB max)."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handler = RotatingFileHandler(path, maxBytes=1_000_000, backupCount=4, encoding="utf-8")
+    handler.setFormatter(logging.Formatter("%(asctime)s %(message)s", datefmt="%Y-%m-%dT%H:%M:%S"))
+    LOGGER.addHandler(handler)
+    return handler
 
 
 def current_model_version() -> str:
@@ -124,19 +185,12 @@ def read_csv(path: str | Path) -> list[dict]:
         return [{k: (v if v != "" else None) for k, v in row.items()} for row in csv.DictReader(f)]
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Scrape, store and classify job offers into data/jobs.db")
-    parser.add_argument("--sources", nargs="+", choices=list(SOURCES), default=list(SOURCES),
-                        help="sites to scrape (default: all three)")
-    parser.add_argument("--limit", type=int, help="at most N offers per site (testing)")
-    parser.add_argument("--quick", action="store_true",
-                        help="detail pages only for new offers (a few minutes); default: full run, every field updated")
-    parser.add_argument("--from-csv", nargs="+", metavar="CSV",
-                        help="import raw CSVs (contract format) instead of scraping")
-    parser.add_argument("--db", default=db.DB_PATH, help="SQLite file (default: data/jobs.db)")
-    args = parser.parse_args()
-
+def run(args: argparse.Namespace) -> int:
+    """One pipeline run. Returns OK, or SITE_FAILED if at least one site failed."""
     started = time.monotonic()
+    failed: list[str] = []
+    mode = "csv import" if args.from_csv else ("quick" if args.quick else "full")
+    log(f"pipeline: start ({mode} run)")
     conn = db.connect(args.db)
     version = current_model_version()
     # 1. offers classified by an older model -> re-classify them first (no scraping)
@@ -154,6 +208,7 @@ def main() -> None:
             except Exception as exc:  # one site down must not stop the others
                 conn.commit()         # keep what was stored before the error
                 log(f"pipeline: {name} FAILED: {type(exc).__name__}: {exc}")
+                failed.append(name)
                 continue
             log(f"pipeline: {name}: {counts['offers']} offers seen, {counts['new_in_csv']} new, "
                 f"{counts['classified']} classified")
@@ -163,7 +218,40 @@ def main() -> None:
     log(f"pipeline: {total} offers in the DB, {copies} marked as cross-site copies "
         f"({time.monotonic() - started:.0f} s)")
     conn.close()
+    if failed:
+        log(f"pipeline: end with errors (failed: {', '.join(failed)})")
+        return SITE_FAILED
+    log("pipeline: end OK")
+    return OK
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Scrape, store and classify job offers into data/jobs.db")
+    parser.add_argument("--sources", nargs="+", choices=list(SOURCES), default=list(SOURCES),
+                        help="sites to scrape (default: all three)")
+    parser.add_argument("--limit", type=int, help="at most N offers per site (testing)")
+    parser.add_argument("--quick", action="store_true",
+                        help="detail pages only for new offers (a few minutes); default: full run, every field updated")
+    parser.add_argument("--from-csv", nargs="+", metavar="CSV",
+                        help="import raw CSVs (contract format) instead of scraping")
+    parser.add_argument("--db", type=Path, default=db.DB_PATH, help="SQLite file (default: data/jobs.db)")
+    parser.add_argument("--log-file", type=Path, default=LOG_FILE, help="log file (default: data/logs/pipeline.log)")
+    args = parser.parse_args(argv)
+
+    handler = log_to_file(args.log_file)
+    lock = RunLock(args.db.parent / "pipeline.lock")
+    try:
+        if not lock.acquire():
+            log(f"pipeline: another run is in progress ({lock.path}), nothing done")
+            return ALREADY_RUNNING
+        try:
+            return run(args)
+        finally:
+            lock.release()
+    finally:
+        LOGGER.removeHandler(handler)
+        handler.close()
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

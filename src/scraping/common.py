@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import csv
+import logging
 import re
 import sys
 import time
@@ -31,8 +32,17 @@ CSV_COLUMNS = [
 ]
 
 
+LOGGER = logging.getLogger("jobportal")
+if not LOGGER.handlers:  # messages go to the terminal; the pipeline also adds a log file
+    _console = logging.StreamHandler(sys.stderr)
+    _console.setFormatter(logging.Formatter("%(message)s"))
+    LOGGER.addHandler(_console)
+    LOGGER.setLevel(logging.INFO)
+    LOGGER.propagate = False
+
+
 def log(msg: str) -> None:
-    print(msg, file=sys.stderr, flush=True)
+    LOGGER.info(msg)
 
 
 class PoliteSession:
