@@ -56,7 +56,17 @@ Idriss réentraîne le vrai modèle sur les 3 CSV.
 - Éthique : une requête accidentelle vers `/jobs/feed/` (interdit par le robots.txt de Farojob) pendant l'exploration ;
   les scrapers filtrent maintenant ces URL.
 
-## Prochaine étape : le portail Streamlit (issue #14) — pas encore commencé
+## Prochaine étape : le portail (issue #14)
+
+**Décision 2026-11-29 : React + Vite + TypeScript + Tailwind CSS** pour le frontend (`frontend/`), **FastAPI** pour
+l'API (`src/app/api.py` + `src/app/data.py`). Aucune techno imposée par le sujet ; Idriss d'accord. Un seul serveur :
+FastAPI sert `/api/...` et le site compilé (`frontend/dist`). Docker multi-étapes (Node compile, Python sert).
+Réponses de Fares : avatars de métiers dans l'esprit de l'image, mais **pas une copie** (proposé : collection libre
+Open Peeps, CC0, recolorée en vert, dans des cercles) ; tuiles Télétravail / Stage & SIVP / Nouvelles offres (24 h) ;
+archive Farojob hors de la base du portail ; filtres en plus : expérience, niveau d'études, mode de travail,
+« salaire indiqué », tri (récentes / date limite / pertinence).
+
+Ancien plan Streamlit (remplacé par le plan React ci-dessus, garder pour l'historique) :
 
 Plan validé dans les grandes lignes (rien n'est codé) :
 0. Remplir la base : `python -m src.pipeline --from-csv data/raw/tanitjobs.csv`, puis `python -m src.pipeline --sources farojob`

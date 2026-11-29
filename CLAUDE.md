@@ -11,7 +11,7 @@ into a job domain with ML, and display them on a searchable web portal that refr
 
 | Role | Person | Owns |
 |---|---|---|
-| **Person A — Scraping & Backend** | **Fares** | `src/scraping/`, `src/db.py`, `src/pipeline.py`, `src/app/`, the scheduler |
+| **Person A — Scraping & Backend** | **Fares** | `src/scraping/`, `src/db.py`, `src/pipeline.py`, `src/scheduler.py`, `src/app/` (API), `frontend/` (portal) |
 | **Person B — Machine Learning** | **Idriss** | `src/ml/`, `notebooks/`, `models/`, labels, evaluation |
 
 ### How to know who you are working with
@@ -73,8 +73,10 @@ notebooks/       EDA and modeling notebooks (Person B)
 src/scraping/    one scraper per site + common helpers (Person A)
 src/db.py        SQLite access (Person A)
 src/ml/          preprocessing, labels, training, predict() (Person B)
-src/app/         Streamlit portal (Person A)
+src/app/         FastAPI: JSON API on data/jobs.db + serves the built portal (Person A)
 src/pipeline.py  scrape → dedupe → classify → store (A calls B's predict())
+src/scheduler.py runs the pipeline automatically (Person A)
+frontend/        portal: React + Vite + TypeScript + Tailwind CSS (Person A)
 ```
 
 ## Interface between A and B (full version in docs/DATA_CONTRACT.md)
@@ -93,6 +95,9 @@ Fares and Idriss must have **exactly the same environment**:
 - **Adding or upgrading a library:** add it to `requirements.in`, install, regenerate `requirements.txt`
   (`pip freeze`, keep the header and the `sys_platform == "win32"` markers), commit both files, and send a
   handoff item telling the teammate to run `pip install -r requirements.txt`.
+- **Node.js** (portal only, `frontend/`): version in `frontend/.nvmrc`, exact packages in `frontend/package-lock.json`.
+  Install with `npm ci` (never a bare `npm install x`); adding a package = commit `package.json` + `package-lock.json`.
+  Only needed to work on the portal; the server builds it in Docker.
 - Shared Claude Code config is in the repo (`CLAUDE.md`, `.claude/settings.json`, `.claude/hooks/`); never put
   project rules in personal settings. Only `CLAUDE.local.md` (who you are) differs between the two machines.
 
@@ -104,5 +109,7 @@ pip install -r requirements.txt
 pytest                           # run the tests
 python -m src.pipeline           # scrape + classify + store
 python -m src.ml.train           # train and save models/classifier.joblib
-streamlit run src/app/app.py     # launch the portal
+python -m src.scheduler          # auto-refresh (full run 03:00, runs at 09/15/21)
+uvicorn src.app.api:app          # portal API (+ built portal) on http://127.0.0.1:8000
+cd frontend && npm ci && npm run dev   # portal in dev mode (calls the API above)
 ```

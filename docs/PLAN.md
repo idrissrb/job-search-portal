@@ -18,7 +18,8 @@
 - [ ] **B** — Evaluation: macro F1, confusion matrix, error analysis
 
 ## Week 3
-- [ ] **A** — Streamlit portal: search, filters (domain, city, contract, source, date), stats, links
+- [ ] **A** — Portal (FastAPI API + React/Vite/TypeScript/Tailwind): search, filters (domain, city, contract,
+  source, date, experience, education, work mode, salary shown), stats, links
 - [ ] **B** — Save best model to `models/classifier.joblib`, real `predict()`
 - [ ] **B** — (bonus) CamemBERT fine-tuning on Colab
 - [ ] **Both** — CRISP-DM report, slides, demo rehearsal
