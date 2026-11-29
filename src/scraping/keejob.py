@@ -276,18 +276,29 @@ def scrape_categories(session: PoliteSession) -> dict[str, list[str]]:
     return by_offer
 
 
-def iter_offers(limit: int | None = None, session: PoliteSession | None = None):
-    """Yield the active Keejob offers one by one as contract rows (see docs/DATA_CONTRACT.md)."""
+def iter_offers(limit: int | None = None, session: PoliteSession | None = None, known: set[str] | None = None):
+    """Yield the active Keejob offers one by one as contract rows (see docs/DATA_CONTRACT.md).
+
+    `known` (quick run): ids already in the DB. Their detail page is not fetched: they are yielded
+    with the list fields only and `partial=True` (see db.mark_seen).
+    """
     session = session or PoliteSession()
+    known = known or set()
     scraped_at = now_tunis()
     items = parse_list(session.get_text(LIST_URL))
     log(f"keejob: {len(items)} offers in the list")
     if limit:
         items = items[:limit]
-    categories = scrape_categories(session)
+    new = [i for i in items if f"{SOURCE}:{i['source_id']}" not in known]
+    if known:
+        log(f"keejob: quick run, {len(new)} new offers ({len(items) - len(new)} already known)")
+    categories = scrape_categories(session) if new else {}  # only new offers need their categories
 
     failed = 0
     for i, item in enumerate(items, 1):
+        if f"{SOURCE}:{item['source_id']}" in known:
+            yield {**build_offer(item, None, [], scraped_at), "partial": True}
+            continue
         try:
             detail = parse_offer_md(session.get_text(item["md_url"]))
         except requests.RequestException as exc:

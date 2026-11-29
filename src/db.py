@@ -114,6 +114,28 @@ def upsert_offer(conn: sqlite3.Connection, offer: dict, now: str | None = None) 
     return (old["title"], old["description"]) != (data["title"], data["description"])
 
 
+def known_ids(conn: sqlite3.Connection, source: str) -> set[str]:
+    """Ids of the offers of one site already in the DB."""
+    return {row["id"] for row in conn.execute("SELECT id FROM offers WHERE source = ?", (source,))}
+
+
+def mark_seen(conn: sqlite3.Connection, offer: dict, now: str | None = None) -> bool:
+    """Quick run: an offer already in the DB seen again on the site's LIST page (detail page not fetched).
+
+    Only the fields the list page gives (non-NULL values of `offer`) are updated, plus `last_seen_at`;
+    description, categories, dates… keep their values until the next full run.
+    Returns True when the title changed (the offer must be classified again). Does not commit.
+    """
+    now = now or now_tunis()
+    old = conn.execute("SELECT title FROM offers WHERE id = ?", (offer["id"],)).fetchone()
+    if old is None:
+        raise KeyError(f"mark_seen: {offer['id']} is not in the DB")
+    data = {col: _clean(offer.get(col)) for col in SITE_COLUMNS if _clean(offer.get(col)) is not None}
+    sets = "".join(f"{col} = ?, " for col in data)
+    conn.execute(f"UPDATE offers SET {sets}last_seen_at = ? WHERE id = ?", [*data.values(), now, offer["id"]])
+    return "title" in data and data["title"] != old["title"]
+
+
 def set_prediction(
     conn: sqlite3.Connection, offer_id: str, domain: str, confidence: float, model_version: str
 ) -> None:

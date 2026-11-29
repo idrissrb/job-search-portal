@@ -6,6 +6,7 @@ classified with B's `predict()` so the portal can filter offers by domain.
 
 Usage:
     python -m src.pipeline                              # scrape the 3 sites, store, classify, dedupe
+    python -m src.pipeline --quick                      # detail pages only for new offers (every 6 h)
     python -m src.pipeline --sources keejob --limit 5   # one site, a few offers (testing)
     python -m src.pipeline --from-csv data/raw/keejob.csv   # import raw CSVs instead of scraping
 """
@@ -70,7 +71,13 @@ def store_offers(conn: sqlite3.Connection, offers, now: str | None = None,
     counts = {"offers": 0, "classified": 0}
     for offer in offers:
         seen_at = now or offer.get("scraped_at") or db.now_tunis()
-        if db.upsert_offer(conn, offer, seen_at):  # new, or title/description changed
+        if offer.get("partial"):
+            # quick run, offer already known: list fields + last_seen_at only
+            if db.mark_seen(conn, offer, seen_at):  # title changed -> classify with the stored description
+                row = conn.execute("SELECT description FROM offers WHERE id = ?", (offer["id"],)).fetchone()
+                classify(conn, offer["id"], offer["title"], row["description"], version)
+                counts["classified"] += 1
+        elif db.upsert_offer(conn, offer, seen_at):  # new, or title/description changed
             classify(conn, offer["id"], offer["title"], offer.get("description"), version)
             counts["classified"] += 1
         counts["offers"] += 1
@@ -80,20 +87,24 @@ def store_offers(conn: sqlite3.Connection, offers, now: str | None = None,
     return counts
 
 
-def run_source(conn: sqlite3.Connection, name: str, version: str, limit: int | None = None) -> dict[str, int]:
+def run_source(conn: sqlite3.Connection, name: str, version: str, limit: int | None = None,
+               quick: bool = False) -> dict[str, int]:
     """Scrape one site and store each offer as soon as it is scraped.
 
     Every offer goes (1) to data/raw/<site>.csv if its id is new there (for B's training), and
     (2) to the DB, classified if new or changed. Nothing is kept in memory until the end, so a
     crash in the middle loses almost nothing.
+    `quick`: the detail page is fetched only for offers not yet in the DB (the others: list fields only).
     """
     module = SOURCES[name]
+    known = db.known_ids(conn, name) if quick else None
     new_in_csv = 0
     with RawCsv(RAW_DIR / f"{name}.csv") as raw:
         def offers():
             nonlocal new_in_csv
-            for offer in module.iter_offers(limit=limit):
-                new_in_csv += raw.add(offer)
+            for offer in module.iter_offers(limit=limit, known=known):
+                if not offer.get("partial"):  # a CSV row is a full snapshot of the offer
+                    new_in_csv += raw.add(offer)
                 yield offer
         counts = store_offers(conn, offers(), version=version)  # each offer keeps its own scraped_at
     counts["new_in_csv"] = new_in_csv
@@ -118,6 +129,8 @@ def main() -> None:
     parser.add_argument("--sources", nargs="+", choices=list(SOURCES), default=list(SOURCES),
                         help="sites to scrape (default: all three)")
     parser.add_argument("--limit", type=int, help="at most N offers per site (testing)")
+    parser.add_argument("--quick", action="store_true",
+                        help="detail pages only for new offers (a few minutes); default: full run, every field updated")
     parser.add_argument("--from-csv", nargs="+", metavar="CSV",
                         help="import raw CSVs (contract format) instead of scraping")
     parser.add_argument("--db", default=db.DB_PATH, help="SQLite file (default: data/jobs.db)")
@@ -137,7 +150,7 @@ def main() -> None:
     else:
         for name in args.sources:
             try:
-                counts = run_source(conn, name, version, limit=args.limit)
+                counts = run_source(conn, name, version, limit=args.limit, quick=args.quick)
             except Exception as exc:  # one site down must not stop the others
                 conn.commit()         # keep what was stored before the error
                 log(f"pipeline: {name} FAILED: {type(exc).__name__}: {exc}")

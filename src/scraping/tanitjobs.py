@@ -258,14 +258,21 @@ def list_offers(session: PoliteSession, limit: int | None = None) -> list[dict]:
     return items[:limit] if limit else items
 
 
-def iter_offers(limit: int | None = None, session: PoliteSession | None = None):
-    """Yield the available Tanitjobs offers one by one as contract rows."""
+def iter_offers(limit: int | None = None, session: PoliteSession | None = None, known: set[str] | None = None):
+    """Yield the available Tanitjobs offers one by one as contract rows.
+
+    `known` (quick run): ids already in the DB, yielded with the listing fields only and `partial=True`.
+    """
     session = session or PoliteSession()
+    known = known or set()
     scraped_at = now_tunis()
     items = list_offers(session, limit)
     log(f"tanitjobs: {len(items)} offers to fetch")
     failed = 0
     for i, item in enumerate(items, 1):
+        if f"{SOURCE}:{item['source_id']}" in known:
+            yield {**build_offer(item, None, scraped_at), "partial": True}
+            continue
         try:
             detail = parse_offer(session.get_text(item["url"]))
         except requests.RequestException as exc:

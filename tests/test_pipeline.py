@@ -32,8 +32,11 @@ def fake_model(monkeypatch):
 
 
 def fake_site(offers, crash_after=None):
-    def iter_offers(limit=None):
+    def iter_offers(limit=None, known=None):
         for i, o in enumerate(offers, 1):
+            if known and o["id"] in known:  # like the real scrapers: list fields only
+                o = {"id": o["id"], "source": o["source"], "url": o["url"], "title": o["title"],
+                     "company": o["company"], "partial": True}
             yield o
             if crash_after and i == crash_after:
                 raise ConnectionError("site down")
@@ -88,3 +91,30 @@ def test_read_csv_empty_cells_are_none(tmp_path):
     path = tmp_path / "x.csv"
     path.write_text("id,title,company\nfake:1,Comptable,\n", encoding="utf-8")
     assert pipeline.read_csv(path) == [{"id": "fake:1", "title": "Comptable", "company": None}]
+
+
+def test_quick_run_known_offers(conn, fake_model, monkeypatch, tmp_path):
+    monkeypatch.setattr(pipeline, "RAW_DIR", tmp_path)
+    monkeypatch.setitem(pipeline.SOURCES, "fake", fake_site([offer(1), offer(2)]))
+    pipeline.run_source(conn, "fake", "v1")
+    # quick run: offer 1 renamed on the list page, offer 3 is new
+    monkeypatch.setitem(pipeline.SOURCES, "fake",
+                        fake_site([offer(1, title="Comptable senior"), offer(2), offer(3)]))
+    counts = pipeline.run_source(conn, "fake", "v1", quick=True)
+    assert counts == {"offers": 3, "classified": 2, "new_in_csv": 1}  # 1 renamed + 3 new
+    row = conn.execute("SELECT * FROM offers WHERE id = 'fake:1'").fetchone()
+    assert row["title"] == "Comptable senior"
+    assert row["description"] == "Tenue de la comptabilité"  # kept: detail page not fetched
+
+
+def test_mark_seen_updates_list_fields_only(conn):
+    db.upsert_offer(conn, offer(1, salary="2000 DT"), now="2026-11-29T10:00:00")
+    changed = db.mark_seen(conn, {"id": "fake:1", "source": "fake", "url": "https://fake.tn/1",
+                                  "title": "Comptable 1", "company": "Acme SA", "salary": None},
+                           now="2026-11-29T16:00:00")
+    assert not changed
+    row = conn.execute("SELECT * FROM offers WHERE id = 'fake:1'").fetchone()
+    assert row["company"] == "Acme SA" and row["salary"] == "2000 DT"  # NULL in the list: kept
+    assert row["scraped_at"] == "2026-11-29T10:00:00" and row["last_seen_at"] == "2026-11-29T16:00:00"
+    with pytest.raises(KeyError):
+        db.mark_seen(conn, {"id": "fake:404", "title": "x"})

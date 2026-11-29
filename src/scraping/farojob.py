@@ -174,9 +174,13 @@ def list_offers(session: PoliteSession, since: date | None, limit: int | None = 
 
 
 def iter_offers(days: int | None = DEFAULT_DAYS, limit: int | None = None,
-                session: PoliteSession | None = None):
-    """Yield Farojob offers posted in the last `days` days (`days=None`: the whole archive), one by one."""
+                session: PoliteSession | None = None, known: set[str] | None = None):
+    """Yield Farojob offers posted in the last `days` days (`days=None`: the whole archive), one by one.
+
+    `known` (quick run): ids already in the DB, yielded with the listing fields only and `partial=True`.
+    """
     session = session or PoliteSession()
+    known = known or set()
     scraped_at = now_tunis()
     since = date.fromisoformat(scraped_at[:10]) - timedelta(days=days) if days is not None else None
     items = list_offers(session, since, limit)
@@ -184,6 +188,9 @@ def iter_offers(days: int | None = DEFAULT_DAYS, limit: int | None = None,
 
     failed = 0
     for i, item in enumerate(items, 1):
+        if f"{SOURCE}:{item['source_id']}" in known:
+            yield {**build_offer(item, None, scraped_at), "partial": True}
+            continue
         try:
             detail = parse_offer(session.get_text(item["url"]))
         except requests.RequestException as exc:
