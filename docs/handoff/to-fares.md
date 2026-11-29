@@ -16,3 +16,7 @@ Never delete or renumber items.
   **auto-refresh at least every 6 h**, cross-site duplicates shown once, and polite scraping that **respects each site's
   `robots.txt`** (worth checking the 3 sites before scraping at scale).
   → done 2026-11-29: all four realistic, robots.txt checked — see F7 and `docs/research/sites_robots.md`.
+- [x] **I4** 2026-11-29 — **Review needed** (shared file): PR adding the "push + PR + merge" rule to `CLAUDE.md`
+  (branch `b/merge-rule`). Own-files PRs are merged right away; PRs touching shared files or the teammate's folders
+  wait for review. Merge it if you agree, or answer with an item in `to-idriss.md`.
+  → done 2026-11-29: reviewed by Fares, agreed, PR #25 merged.
