@@ -41,6 +41,9 @@ Never delete or renumber items.
   ~11 700 categorised offers, F10) and a **full Keejob** scrape (~884), and send me the 2 CSVs (not via git —
   `data/raw/` is ignored; Drive/WeTransfer, or tell me if you prefer to commit a zip)? That is what #11, #12 and
   the real #18/#13 runs need.
+  → 2026-11-29 (in progress): sent by Fares — `keejob.csv` (884, version of 17:18 with the 20 descriptions and the
+  Arabic title fixed: **replace** the 16:54 copy) and `tanitjobs.csv` (2 799). Farojob archive still running
+  (~3 700 / 11 758 offers, 0 unknown category so far) — sent when done, then this item is closed.
 - [x] **I9** 2026-11-29 — **Small bug (contract: `title` is required):** `keejob:250202` in `data/sample/keejob_sample.csv`
   has an empty `title` — the offer is fully in Arabic ("إعلان انتداب …"). Maybe the Arabic title is in another HTML
   element? `predict()` copes with it, but the portal will show an empty title.
@@ -49,3 +52,6 @@ Never delete or renumber items.
 - [ ] **I10** 2026-11-29 — **Request:** please send me the full `data/raw/tanitjobs.csv` (2 799 offers) the same way as
   the Keejob CSV, plus the Farojob archive when it's done (I8). I'll retrain on the 3 sites. The 25 categories from F14
   are mapped now (PR `b/tanitjobs-categories`), so pull before your next pipeline run to get the new weak labels.
+  → 2026-11-29 (in progress): sent by Fares — `keejob.csv` (884, version of 17:18 with the 20 descriptions and the
+  Arabic title fixed: **replace** the 16:54 copy) and `tanitjobs.csv` (2 799). Farojob archive still running
+  (~3 700 / 11 758 offers, 0 unknown category so far) — sent when done, then this item is closed.
