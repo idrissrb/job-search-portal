@@ -1,0 +1,24 @@
+# Job Search Portal 🇹🇳
+
+ML mini-project (RT4, 2026/2027): scrape Tunisian job offers (Keejob, Farojob, Tanitjobs),
+classify them by job domain (TF-IDF + classic ML, CamemBERT bonus), and browse them on a portal.
+
+- **Person A — Fares:** scraping, database, scheduler, portal
+- **Person B — Idriss:** labels, preprocessing, models, evaluation
+
+See `docs/PLAN.md` for tasks and `docs/DATA_CONTRACT.md` for the shared data format.
+
+## Setup
+```bash
+git clone <repo-url> && cd job-search-portal
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp docs/CLAUDE.local.example.md CLAUDE.local.md   # then keep only your block
+```
+
+## Run
+```bash
+python -m src.pipeline          # scrape → classify → store in data/jobs.db
+python -m src.ml.train          # train the classifier
+streamlit run src/app/app.py    # portal
+```

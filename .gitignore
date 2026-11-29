@@ -1,0 +1,15 @@
+# personal Claude Code context
+CLAUDE.local.md
+.claude/settings.local.json
+# python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.env
+# data & models
+data/raw/*
+!data/raw/.gitkeep
+data/*.db
+models/*.joblib
+!models/.gitkeep

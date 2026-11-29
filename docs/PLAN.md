@@ -1,0 +1,24 @@
+# Plan (~3 weeks)
+
+## Week 1
+- [ ] **Both** — agree on `docs/DATA_CONTRACT.md` (day 1)
+- [ ] **A** — Keejob scraper → `data/raw/keejob.csv`
+- [ ] **A** — Farojob scraper → `data/raw/farojob.csv`
+- [ ] **A** — SQLite `src/db.py` (create table, upsert offers)
+- [ ] **B** — Business understanding section (CRISP-DM 1)
+- [ ] **B** — Final list of classes + mapping `site_category → class` (`src/ml/labels.py`)
+- [ ] **B** — Text cleaning (`src/ml/preprocess.py`) on the first sample
+
+## Week 2
+- [ ] **A** — Tanitjobs scraper (Selenium if needed)
+- [ ] **A** — Cross-site deduplication + scheduler (auto-refresh every few hours)
+- [ ] **B** — Manual check of ~200 labels
+- [ ] **B** — EDA notebook (offers per class/site/city, text length…)
+- [ ] **B** — Train & compare TF-IDF + LogReg / Naive Bayes / RF / XGBoost
+- [ ] **B** — Evaluation: macro F1, confusion matrix, error analysis
+
+## Week 3
+- [ ] **A** — Streamlit portal: search, filters (domain, city, contract, source, date), stats, links
+- [ ] **B** — Save best model to `models/classifier.joblib`, real `predict()`
+- [ ] **B** — (bonus) CamemBERT fine-tuning on Colab
+- [ ] **Both** — CRISP-DM report, slides, demo rehearsal
