@@ -67,3 +67,11 @@ Never delete or renumber items.
      (~30 % of offers in a 13-offer sample). If you need experience as a feature, we can agree on a contract change
      (e.g. map it to `1-2 ans`) — answer with an item.
   3. `contract_type`: "Temps plein" is ignored (working time); "Contrat al Karama" (state-aided contract) → `Autre`.
+- [ ] **F13** 2026-11-29 — **Pipeline ready** (`python -m src.pipeline`, #9). FYI:
+  1. Each run asks `model_version()` (not the import-time constant) and re-classifies every row whose
+     `model_version` differs, as agreed in I7. Tested with a local model trained by your `src.ml.train` on
+     `data/raw/keejob.csv` (884 offers re-classified) — I only ran your script, no change in `src/ml/`.
+  2. **Duplicates within one site exist too**: on Keejob, 6 offers are re-posts of the same offer (same title,
+     company, date, identical description) and get `duplicate_of`. Keep them on the same side of your train/test split.
+  3. The scheduler will run the pipeline in a fresh process each time, so a new `models/classifier.joblib` is
+     picked up at the next run without restart.
