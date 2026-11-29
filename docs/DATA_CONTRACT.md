@@ -2,29 +2,38 @@
 
 Change this file only with both teammates' agreement, and add a line to the changelog.
 
+**Stability rule.** Adding a new *nullable* column is cheap and breaks nothing. Renaming or removing a
+column, or changing the meaning or format of a value, is expensive — avoid it.
+
 ## Table `offers` (SQLite, `data/jobs.db`)
 
 | Column | Type | Filled by | Notes |
 |---|---|---|---|
-| `id` | TEXT PK | A | `f"{source}:{source_id}"` — see "Stable ids" below |
+| `id` | TEXT PK | A | `f"{source}:{source_id}"` — see "Stable ids" |
 | `source` | TEXT | A | `keejob` / `farojob` / `tanitjobs` |
 | `url` | TEXT | A | link to the original offer |
-| `title` | TEXT | A | |
+| `title` | TEXT | A | required |
 | `company` | TEXT | A | nullable |
 | `location` | TEXT | A | raw location text as shown on the site, nullable |
-| `governorate` | TEXT | A | normalized from `location`: one of the 24 governorates below, or `Étranger`; nullable when it can't be determined |
-| `contract_type` | TEXT | A | one of the fixed values below, nullable |
-| `experience` | TEXT | A | required experience as shown on the site (e.g. `3-5 ans`), nullable |
-| `education_level` | TEXT | A | required education as shown on the site (e.g. `Bac + 5`), nullable |
+| `governorate` | TEXT | A | one of the fixed values, nullable — see "Fixed values" |
+| `contract_type` | TEXT | A | fixed values; several joined with `" \| "` (e.g. `CDD \| SIVP`); nullable |
+| `work_mode` | TEXT | A | `Sur site` / `Télétravail` / `Hybride`, nullable |
+| `experience` | TEXT | A | fixed values, nullable |
+| `education_level` | TEXT | A | fixed values, nullable |
 | `salary` | TEXT | A | raw text, nullable |
-| `site_category` | TEXT | A | category/sector **as shown on the site** (used by B for weak labels). If the site gives several, they are joined with `" \| "` in site order, e.g. `Informatique \| Télécom`. Nullable |
-| `description` | TEXT | A | full text, see "Description text" below |
-| `date_posted` | TEXT | A | ISO `YYYY-MM-DD`, **nullable**. Relative dates ("il y a 3 jours") are converted using the scrape date. Empty when the site shows no date — never filled with a guessed or scrape date |
-| `scraped_at` | TEXT | A | ISO datetime of the **first** scrape that found the offer; never changes afterwards |
-| `last_seen_at` | TEXT | A | ISO datetime of the **latest** scrape that found the offer (updated on every run) |
-| `predicted_domain` | TEXT | B (via `predict`) | one of the classes below |
+| `site_category` | TEXT | A | category/sector **as shown on the site** (used by B for weak labels). Several joined with `" \| "` in site order, e.g. `Informatique \| Télécom`. Nullable |
+| `description` | TEXT | A | full text, see "Description text"; nullable (detail page unavailable) |
+| `date_posted` | DATE TEXT | A | publication date, nullable. Relative dates ("il y a 3 jours") are converted using the scrape date. Empty when the site shows no date — never a guessed or scrape date |
+| `date_expires` | DATE TEXT | A | application deadline shown by the site, nullable |
+| `scraped_at` | DATETIME TEXT | A | **first** scrape that found the offer; never changes afterwards |
+| `last_seen_at` | DATETIME TEXT | A | **latest** scrape that found the offer (updated on every run) |
+| `duplicate_of` | TEXT | A | NULL for an original offer; `id` of the original when this row is a cross-site copy |
+| `predicted_domain` | TEXT | B (via `predict`) | a class **code**, see "Target classes" |
 | `confidence` | REAL | B (via `predict`) | 0–1 |
 | `model_version` | TEXT | B (via `MODEL_VERSION`) | which model produced `predicted_domain`; `none` while no model exists |
+
+**Formats.** DATE = `YYYY-MM-DD`. DATETIME = `YYYY-MM-DDTHH:MM:SS`, Tunis local time (`Africa/Tunis`),
+no time-zone suffix.
 
 ## Rules
 
@@ -33,35 +42,44 @@ A missing value is stored as **NULL** (empty cell in CSV). Never `""`, `"N/A"`, 
 Site placeholders of that kind are converted to NULL by the scraper.
 
 ### Stable ids
-`source_id` is the **site's own identifier** of the offer (usually the number or slug in its URL,
-e.g. `keejob.com/offres-emploi/12345/...` → `12345`), never a row counter. The same offer must get the
-same `id` on every scrape, because B's manual labels are keyed by `id`.
+`source_id` is the **site's own identifier** of the offer (the number in its URL, or for WordPress sites the
+post id), never a row counter. The same offer must get the same `id` on every scrape, because B's manual
+labels are keyed by `id`.
 
 ### Description text
 HTML tags are removed, **line breaks are kept**, and the text stays as written (original case, language
 and accents). All ML cleaning (lowercasing, stopwords, …) is done by B in `src/ml/preprocess.py`.
 
-### Cross-site duplicates
-The same offer can be published on several sites, with a different `id` on each.
-- **Database (`offers`)**: one row per real offer. Two offers are duplicates when their normalized
-  `title` + `company` + `date_posted` match (lowercase, accents and extra spaces removed). The first
-  source scraped is kept; later copies are not inserted.
-- **Raw CSVs**: keep every offer from every site, duplicates included, so B can dedupe (or not) for
-  training as B prefers.
+### Re-scraping an offer already in the DB
+Every site field is updated with the latest values, except `id` and `scraped_at`; `last_seen_at` is set to
+now. If `title` or `description` changed, the offer is classified again.
 
-### Offers removed from the sites
-An offer whose `last_seen_at` is older than **7 days** is considered expired: the portal hides it, but
-it stays in the database (still usable for training).
+### Cross-site duplicates
+The same offer can be published on several sites, with a different `id` on each. **Every offer is kept.**
+- Two offers are duplicates when their normalized `title` + `company` + `date_posted` are equal
+  (lowercase, accents and extra spaces removed). If `company` or `date_posted` is NULL, the offer is never
+  treated as a duplicate.
+- The offer scraped first is the original (`duplicate_of` NULL); the others get `duplicate_of = <original id>`.
+- The portal shows only originals (and may link to the copies: "also on Keejob").
+- If the rule changes, A recomputes `duplicate_of` for the whole table — no data is lost.
+
+### Expired offers
+The portal hides an offer when `date_expires` is in the past, or when `last_seen_at` is older than
+**7 days**. It stays in the database (still usable for training).
 
 ### Re-classification
-When a new model is saved, A's pipeline can re-run `predict()` on every row whose `model_version`
-differs from the current `MODEL_VERSION`, without scraping again.
+When a new model is saved, A's pipeline re-runs `predict()` on every row whose `model_version` differs from
+the current `MODEL_VERSION`, without scraping again.
 
 ## Raw CSV exports (`data/raw/<source>.csv`)
 - One file per site: `keejob.csv`, `farojob.csv`, `tanitjobs.csv`.
-- Same columns as the `offers` table, minus `predicted_domain`, `confidence` and `model_version`.
-- **UTF-8** encoding, comma separator, header row.
-- Each run **appends** new offers; an offer whose `id` is already in the file is not added again.
+- **Columns, in this order:** `id, source, url, title, company, location, governorate, contract_type,
+  work_mode, experience, education_level, salary, site_category, description, date_posted, date_expires,
+  scraped_at`.
+- **UTF-8**, comma separator, header row, standard CSV quoting (fields with commas, quotes or line breaks
+  are quoted) — readable with `pandas.read_csv(path)`.
+- Each run **appends** offers seen for the first time; an `id` already in the file is not added again.
+  A row is a snapshot of the offer when first seen; the DB holds the latest version.
 
 ## Fixed values
 
@@ -70,43 +88,61 @@ differs from the current `MODEL_VERSION`, without scraping again.
 `Saisonnier`, `Temps partiel`, `Fonction publique`, `Autre`. The scraper maps each site's wording to
 these values (e.g. "Contrat à durée indéterminée" → `CDI`, Tanitjobs category "Stage" → `Stage`).
 
+### `work_mode`
+`Sur site`, `Télétravail`, `Hybride`.
+
+### `experience`
+`Aucune`, `< 1 an`, `1-2 ans`, `2-5 ans`, `5-10 ans`, `> 10 ans` (scale used by Keejob and Farojob).
+The scraper maps the site's wording to the bucket containing it (e.g. "3 ans" → `2-5 ans`); NULL if unclear.
+
+### `education_level`
+`Primaire`, `Secondaire`, `Formation professionnelle`, `Bac`, `Bac+1`, `Bac+2`, `Bac+3`, `Bac+4`, `Bac+5`,
+`Doctorat`. NULL if unclear.
+
 ### `governorate`
 `Ariana`, `Béja`, `Ben Arous`, `Bizerte`, `Gabès`, `Gafsa`, `Jendouba`, `Kairouan`, `Kasserine`,
 `Kébili`, `Le Kef`, `Mahdia`, `La Manouba`, `Médenine`, `Monastir`, `Nabeul`, `Sfax`, `Sidi Bouzid`,
 `Siliana`, `Sousse`, `Tataouine`, `Tozeur`, `Tunis`, `Zaghouan`, plus `Étranger` for offers abroad.
+NULL when unknown, or when the offer covers several governorates / "toute la Tunisie".
 
 ## Target classes (`predicted_domain`)
-Chosen from the categories of the three sites (Tanitjobs, Keejob, Farojob — ~145 site categories,
-survey of 2026-11-29). Approximate share of offers in brackets.
+The DB, the CSVs, the labels and the model use the **code**. Only the portal and the report show the
+**display name** — renaming a class only changes its display name. Chosen from the categories of the three
+sites (~145 site categories, survey of 2026-11-29, `docs/research/site_categories.md`).
 
-| # | Class | ~share |
-|---|---|---|
-| 1 | `Informatique & Télécom` (dev, data & IA, réseaux, télécom) | 13 % |
-| 2 | `Commercial & Vente` | 13 % |
-| 3 | `Industrie, Production & Qualité` | 14 % |
-| 4 | `Électricité, Électronique & Mécanique` | 11 % |
-| 5 | `Finance, Comptabilité & Banque` | 9 % |
-| 6 | `Marketing, Communication & Design` | 6 % |
-| 7 | `Administration & Secrétariat` | 6 % |
-| 8 | `Service Client & Call Center` | 5 % |
-| 9 | `Logistique & Transport` | 4 % |
-| 10 | `BTP, Architecture & Immobilier` | 3.5 % |
-| 11 | `Santé & Pharmacie` | 3.5 % |
-| 12 | `Hôtellerie, Tourisme & Restauration` | 3 % |
-| 13 | `Enseignement & Formation` | 2 % |
-| 14 | `Ressources Humaines` | 1.5 % |
-| 15 | `Autre` (management & conseil, droit, sécurité, agriculture, sport…) | 6 % |
+| # | Code | Display name | ~share |
+|---|---|---|---|
+| 1 | `info_telecom` | Informatique & Télécom (dev, data & IA, réseaux, télécom) | 13 % |
+| 2 | `commercial_vente` | Commercial & Vente | 13 % |
+| 3 | `industrie_production` | Industrie, Production & Qualité | 14 % |
+| 4 | `elec_meca` | Électricité, Électronique & Mécanique | 11 % |
+| 5 | `finance_compta` | Finance, Comptabilité & Banque | 9 % |
+| 6 | `marketing_comm` | Marketing, Communication & Design | 6 % |
+| 7 | `admin_secretariat` | Administration & Secrétariat | 6 % |
+| 8 | `service_client` | Service Client & Call Center | 5 % |
+| 9 | `logistique_transport` | Logistique & Transport | 4 % |
+| 10 | `btp_immobilier` | BTP, Architecture & Immobilier | 3.5 % |
+| 11 | `sante_pharma` | Santé & Pharmacie | 3.5 % |
+| 12 | `hotellerie_tourisme` | Hôtellerie, Tourisme & Restauration | 3 % |
+| 13 | `enseignement_formation` | Enseignement & Formation | 2 % |
+| 14 | `rh` | Ressources Humaines | 1.5 % |
+| 15 | `autre` | Autre (management & conseil, droit, sécurité, agriculture, sport…) | 6 % |
 
 ## ML interface
 ```python
+# src/ml/labels.py
+CLASSES: list[str]              # the 15 codes above
+DISPLAY_NAMES: dict[str, str]   # code -> display name
+
 # src/ml/predict.py
 MODEL_VERSION: str  # e.g. "tfidf-logreg-v1"; "none" while no model is saved
 
-def predict(title: str, description: str) -> tuple[str, float]: ...
+def predict(title: str, description: str | None) -> tuple[str, float]: ...
 ```
-- Returns one of the classes above and a confidence in 0–1.
-- B owns the low-confidence rule: below a threshold chosen by B, `predict()` returns `Autre`.
-  The portal displays whatever `predict()` returns.
+- Returns a class **code** and a confidence in 0–1. Without a model: `("autre", 0.0)`.
+- B owns the low-confidence rule: below a threshold chosen by B, `predict()` returns `autre`.
+  The portal displays whatever `predict()` returns, via `DISPLAY_NAMES`.
+- New optional parameters may be added later (e.g. `site_category=None`) without breaking callers.
 
 ## Changelog
 - 2026-11-29 — v1 created.
@@ -117,3 +153,9 @@ def predict(title: str, description: str) -> tuple[str, float]: ...
   `education_level`, `last_seen_at`, `model_version`; fixed values for `contract_type` and `governorate`;
   rules for missing values, stable ids, description text, expired offers, re-classification;
   raw CSV format (UTF-8, append without duplicates); `MODEL_VERSION` + low-confidence rule in the ML interface.
+- 2026-11-29 — v3 (agreed by Fares & Idriss), review to avoid future breaking changes: classes stored as
+  stable **codes** + `DISPLAY_NAMES`; duplicates kept and marked with new column `duplicate_of` (replaces
+  "DB keeps one"; never a duplicate when company/date is NULL); re-scrape update rule; `experience` and
+  `education_level` become fixed values; several `contract_type` values joined with `" | "`; new columns
+  `work_mode` and `date_expires`; DATE/DATETIME formats (Tunis time); `description` nullable; exact CSV
+  column list and quoting; `governorate` NULL for several governorates.
