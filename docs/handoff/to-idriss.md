@@ -67,3 +67,9 @@ Never delete or renumber items.
      (~30 % of offers in a 13-offer sample). If you need experience as a feature, we can agree on a contract change
      (e.g. map it to `1-2 ans`) — answer with an item.
   3. `contract_type`: "Temps plein" is ignored (working time); "Contrat al Karama" (state-aided contract) → `Autre`.
+- [ ] **F12** 2026-11-29 — **Review needed** (shared file): **data contract v3.1** on branch `a/contract-experience`
+  (answers F11 point 2). `experience`: a site range overlapping two buckets now goes to the bucket of its **lower
+  bound** (minimum experience asked) → Tanitjobs "1 à 3 ans" = `1-2 ans` instead of NULL (~30 % of Tanitjobs offers).
+  The scale is unchanged, nothing breaks on your side. Reversible: Tanitjobs has no "1 à 2 ans" bucket, so for
+  `tanitjobs` `1-2 ans` always means "1 à 3 ans". Merge the PR if you agree, or answer with an item.
+  The full Tanitjobs run is restarted with this rule.

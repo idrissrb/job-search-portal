@@ -92,8 +92,10 @@ these values (e.g. "Contrat à durée indéterminée" → `CDI`, Tanitjobs categ
 `Sur site`, `Télétravail`, `Hybride`.
 
 ### `experience`
-`Aucune`, `< 1 an`, `1-2 ans`, `2-5 ans`, `5-10 ans`, `> 10 ans` (scale used by Keejob and Farojob).
-The scraper maps the site's wording to the bucket containing it (e.g. "3 ans" → `2-5 ans`); NULL if unclear.
+`Aucune`, `< 1 an`, `1-2 ans`, `2-5 ans`, `5-10 ans`, `> 10 ans` (scale used by Keejob; Farojob shows no experience).
+The scraper maps the site's wording to the bucket containing it (e.g. "3 ans" → `2-5 ans`). A site range that
+overlaps two buckets goes to the bucket of its **lower bound** (the minimum experience asked), e.g. Tanitjobs
+"1 à 3 ans" → `1-2 ans`, "3 à 5 ans" → `2-5 ans`. NULL if unclear.
 
 ### `education_level`
 `Primaire`, `Secondaire`, `Formation professionnelle`, `Bac`, `Bac+1`, `Bac+2`, `Bac+3`, `Bac+4`, `Bac+5`,
@@ -159,3 +161,5 @@ def predict(title: str, description: str | None) -> tuple[str, float]: ...
   `education_level` become fixed values; several `contract_type` values joined with `" | "`; new columns
   `work_mode` and `date_expires`; DATE/DATETIME formats (Tunis time); `description` nullable; exact CSV
   column list and quoting; `governorate` NULL for several governorates.
+- 2026-11-29 — v3.1 (proposed by Fares, review by Idriss in the PR): `experience` — a site range overlapping two
+  buckets goes to the bucket of its lower bound (Tanitjobs "1 à 3 ans" → `1-2 ans`, was NULL). Scale unchanged.
