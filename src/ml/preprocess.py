@@ -19,9 +19,10 @@ TITLE_WEIGHT = 3  # the title says the most about the domain: it is repeated thi
 
 
 def build_text(title: str | None, description: str | None, title_weight: int = TITLE_WEIGHT) -> str:
-    """Combine title and description into one raw text. The title is repeated so TF-IDF weighs it more."""
-    title = (title or "").strip()
-    description = (description or "").strip()
+    """Combine title and description into one raw text. The title is repeated so TF-IDF weighs it more.
+    Missing values may be None or NaN (pandas reads empty CSV cells as NaN)."""
+    title = title.strip() if isinstance(title, str) else ""
+    description = description.strip() if isinstance(description, str) else ""
     return "\n".join([title] * title_weight + [description]).strip()
 
 
@@ -105,6 +106,7 @@ was we were what when where which while who whom why will with would you your yo
 """.split())
 
 # Job-ad words that appear in every domain ("nous recrutons un(e) ... H/F, CV à envoyer ...").
+# NOT here on purpose: "formation" (core word of enseignement_formation), "gestion", "conseil", "commercial".
 BOILERPLATE = set("""
 offre offres emploi emplois poste postes recrute recrutons recrutement recherche recherchons recherchez
 cherche cherchons candidat candidats candidate candidates candidature candidatures postuler postulez cv
@@ -114,7 +116,7 @@ exige exigee souhaite souhaitee souhaitees demande description mission missions 
 taches responsabilites competences qualifications qualites avantages offrons propose proposons rejoindre
 rejoignez equipe equipes dynamique motive motivee serieux serieuse entreprise societe groupe client clients
 filiale internationale leader secteur domaine experience experiences ans annee annees minimum moins mois
-niveau diplome diplomee formation bac salaire remuneration attractive selon date limite urgent immediat
+niveau diplome diplomee bac salaire remuneration attractive selon date limite urgent immediat
 immediatement plein temps cdi cdd sivp stage stagiaire stages pfe contrat contrats interim freelance
 job jobs hiring position role team company work working looking join apply applicants candidate required
 skills requirements years year
@@ -136,7 +138,7 @@ def clean_text(text: str | None) -> str:
     lowercase → protect tech terms (c++, .net, power bi…) → remove URLs, emails, phones, "(H/F)", Arabic
     → strip accents → keep letters/digits only → drop stopwords, pure numbers and 1-letter tokens.
     """
-    if not text:
+    if not isinstance(text, str) or not text:
         return ""
     text = unicodedata.normalize("NFKC", text).lower().replace("’", "'")
     text = _URL.sub(" ", text)

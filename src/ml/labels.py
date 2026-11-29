@@ -243,8 +243,8 @@ def weak_label(source: str | None, site_category: str | None) -> str | None:
       3. take the most frequent class; on a tie, the one whose category comes first on the site.
     Returns None when nothing can be mapped (the offer is left out of training / sent to manual check).
     """
-    if not source or not site_category:
-        return None
+    if not isinstance(source, str) or not isinstance(site_category, str) or not site_category.strip():
+        return None  # None, or NaN from pandas (empty CSV cell)
     classes = [c for c in (map_category(source, part) for part in site_category.split("|")) if c]
     if not classes:
         return None
