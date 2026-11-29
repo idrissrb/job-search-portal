@@ -14,11 +14,45 @@ import sqlite3
 from pathlib import Path
 
 from src import db
-from src.ml.predict import MODEL_VERSION, predict
+from src.ml import predict as ml
 from src.scraping.common import log
 
+BATCH = 200  # commit every BATCH offers
 
-def store_offers(conn: sqlite3.Connection, offers, now: str | None = None) -> dict[str, int]:
+
+def current_model_version() -> str:
+    """Version of the model predict() uses right now ("none" without model).
+
+    Asked at every run (not the MODEL_VERSION constant, read once at import — handoff I7).
+    """
+    return ml.model_version()
+
+
+def classify(conn: sqlite3.Connection, offer_id: str, title: str, description: str | None, version: str) -> str:
+    """predict() one offer with B's model and store the result. Returns the predicted class code."""
+    domain, confidence = ml.predict(title, description)
+    db.set_prediction(conn, offer_id, domain, confidence, version)
+    return domain
+
+
+def reclassify(conn: sqlite3.Connection, version: str | None = None) -> int:
+    """Re-run predict() on every offer classified by another model (contract "Re-classification").
+
+    No scraping: title and description are read from the DB. Returns the number of offers re-classified.
+    """
+    version = version or current_model_version()
+    ids = db.ids_to_reclassify(conn, version)
+    for i, offer_id in enumerate(ids, 1):
+        row = conn.execute("SELECT title, description FROM offers WHERE id = ?", (offer_id,)).fetchone()
+        classify(conn, offer_id, row["title"], row["description"], version)
+        if i % BATCH == 0:
+            conn.commit()
+    conn.commit()
+    return len(ids)
+
+
+def store_offers(conn: sqlite3.Connection, offers, now: str | None = None,
+                 version: str | None = None) -> dict[str, int]:
     """Store offers in the DB and classify the new / changed ones. Returns counters.
 
     For each offer:
@@ -26,15 +60,16 @@ def store_offers(conn: sqlite3.Connection, offers, now: str | None = None) -> di
       2. if it is new or its title/description changed -> predict() its domain and store the result.
     `now` = time of the scrape. When None (CSV import), each offer's own `scraped_at` is used.
     """
+    version = version or current_model_version()
     counts = {"offers": 0, "classified": 0}
     for offer in offers:
         seen_at = now or offer.get("scraped_at") or db.now_tunis()
-        needs_classification = db.upsert_offer(conn, offer, seen_at)
-        if needs_classification:
-            domain, confidence = predict(offer["title"], offer.get("description"))
-            db.set_prediction(conn, offer["id"], domain, confidence, MODEL_VERSION)
+        if db.upsert_offer(conn, offer, seen_at):  # new, or title/description changed
+            classify(conn, offer["id"], offer["title"], offer.get("description"), version)
             counts["classified"] += 1
         counts["offers"] += 1
+        if counts["offers"] % BATCH == 0:
+            conn.commit()
     conn.commit()
     return counts
 
@@ -60,13 +95,19 @@ def main() -> None:
     args = parser.parse_args()
 
     conn = db.connect(args.db)
+    version = current_model_version()
+    # 1. offers classified by an older model -> re-classify them first (no scraping)
+    redone = reclassify(conn, version)
+    log(f"pipeline: model {version}: {redone} offers re-classified")
+    # 2. new offers
     for path in args.from_csv:
         offers = read_csv(path)
-        counts = store_offers(conn, offers)  # now=None: keep each offer's own scrape time
+        counts = store_offers(conn, offers, version=version)  # now=None: keep each offer's own scrape time
         log(f"pipeline: {path}: {counts['offers']} offers stored, {counts['classified']} classified")
+    # 3. duplicates
     copies = finish(conn)
     total = conn.execute("SELECT COUNT(*) FROM offers").fetchone()[0]
-    log(f"pipeline: {total} offers in the DB, {copies} marked as cross-site copies (model {MODEL_VERSION})")
+    log(f"pipeline: {total} offers in the DB, {copies} marked as cross-site copies")
     conn.close()
 
 
