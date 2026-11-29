@@ -3,7 +3,7 @@
 ML mini-project (RT4, 2026/2027): scrape Tunisian job offers (Keejob, Farojob, Tanitjobs),
 classify them by job domain (TF-IDF + classic ML, CamemBERT bonus), and browse them on a portal.
 
-- **Person A — Fares:** scraping, database, scheduler, portal
+- **Person A — Fares:** scraping, database, pipeline, scheduler, portal (FastAPI + React)
 - **Person B — Idriss:** labels, preprocessing, models, evaluation
 
 See `docs/PLAN.md` for tasks and `docs/DATA_CONTRACT.md` for the shared data format.
@@ -21,5 +21,7 @@ cp docs/CLAUDE.local.example.md CLAUDE.local.md   # then keep only your block
 ```bash
 python -m src.pipeline          # scrape → classify → store in data/jobs.db
 python -m src.ml.train          # train the classifier
-streamlit run src/app/app.py    # portal
+python -m src.scheduler         # auto-refresh every 6 h
+uvicorn src.app.api:app         # portal API on http://127.0.0.1:8000
+cd frontend && npm ci && npm run dev   # portal (React + Vite + TypeScript + Tailwind CSS)
 ```

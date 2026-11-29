@@ -4,6 +4,17 @@ Résumé pour reprendre le travail dans une nouvelle session Claude Code (ou un 
 À lire avec `CLAUDE.md`, `docs/PLAN.md`, `docs/DATA_CONTRACT.md` et les deux boîtes `docs/handoff/`.
 Dernière mise à jour : 2026-11-29 (soir).
 
+## ▶ Reprendre ici (session suivante)
+
+1. Vérifier que la **PR #47** (portail FastAPI + React, fichiers partagés, item F15) est mergée par Idriss ;
+   sinon la lui rappeler. Puis `git pull` et `pip install -r requirements.txt`.
+2. **Étape 1 du portail — remplir la base** : `python -m src.pipeline --from-csv data/raw/tanitjobs.csv`,
+   puis `python -m src.pipeline --sources farojob` (90 jours, ~20 offres) → ~3 700 offres dans `data/jobs.db`.
+   Le modèle local est un modèle de test (Keejob seul) : sans importance, le pipeline reclasse tout dès qu'un
+   nouveau `models/classifier.joblib` est présent. Mieux : demander à Idriss son modèle entraîné sur les 3 sites.
+3. Étape 2 : le backend (`src/app/data.py`, `src/app/api.py`), puis le frontend React (étapes 3 à 7), puis Docker.
+   Plan détaillé plus bas. Expliquer chaque étape à Fares avant de coder.
+
 ## Ce qui est terminé (tout est mergé dans `main`)
 
 | Partie | Fichiers | PR |
@@ -56,7 +67,17 @@ Idriss réentraîne le vrai modèle sur les 3 CSV.
 - Éthique : une requête accidentelle vers `/jobs/feed/` (interdit par le robots.txt de Farojob) pendant l'exploration ;
   les scrapers filtrent maintenant ces URL.
 
-## Prochaine étape : le portail Streamlit (issue #14) — pas encore commencé
+## Prochaine étape : le portail (issue #14)
+
+**Décision 2026-11-29 : React + Vite + TypeScript + Tailwind CSS** pour le frontend (`frontend/`), **FastAPI** pour
+l'API (`src/app/api.py` + `src/app/data.py`). Aucune techno imposée par le sujet ; Idriss d'accord. Un seul serveur :
+FastAPI sert `/api/...` et le site compilé (`frontend/dist`). Docker multi-étapes (Node compile, Python sert).
+Réponses de Fares : avatars de métiers dans l'esprit de l'image, mais **pas une copie** (proposé : collection libre
+Open Peeps, CC0, recolorée en vert, dans des cercles) ; tuiles Télétravail / Stage & SIVP / Nouvelles offres (24 h) ;
+archive Farojob hors de la base du portail ; filtres en plus : expérience, niveau d'études, mode de travail,
+« salaire indiqué », tri (récentes / date limite / pertinence).
+
+Ancien plan Streamlit (remplacé par le plan React ci-dessus, garder pour l'historique) :
 
 Plan validé dans les grandes lignes (rien n'est codé) :
 0. Remplir la base : `python -m src.pipeline --from-csv data/raw/tanitjobs.csv`, puis `python -m src.pipeline --sources farojob`
