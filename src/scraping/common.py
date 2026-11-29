@@ -235,24 +235,47 @@ def parse_french_date(text: str | None) -> str | None:
 
 # ---------------------------------------------------------------- raw CSV
 
-def append_csv(offers: list[dict], path: str | Path) -> int:
-    """Append offers whose `id` is not yet in the CSV (contract "Raw CSV exports"). Returns rows added."""
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    known: set[str] = set()
-    if path.exists() and path.stat().st_size:
-        with path.open(newline="", encoding="utf-8") as f:
-            known = {row["id"] for row in csv.DictReader(f)}
-    write_header = not path.exists() or path.stat().st_size == 0
-    added = 0
-    with path.open("a", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS, extrasaction="ignore")
+class RawCsv:
+    """Raw CSV of one site, written offer by offer (contract "Raw CSV exports").
+
+    Only offers whose `id` is not yet in the file are appended; each row is flushed to disk at once,
+    so a crash in the middle of a run loses nothing already scraped. Use as a context manager.
+    """
+
+    def __init__(self, path: str | Path):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.known: set[str] = set()
+        if self.path.exists() and self.path.stat().st_size:
+            with self.path.open(newline="", encoding="utf-8") as f:
+                self.known = {row["id"] for row in csv.DictReader(f)}
+        write_header = not self.path.exists() or self.path.stat().st_size == 0
+        self._file = self.path.open("a", newline="", encoding="utf-8")
+        self._writer = csv.DictWriter(self._file, fieldnames=CSV_COLUMNS, extrasaction="ignore")
         if write_header:
-            writer.writeheader()
-        for offer in offers:
-            if offer["id"] in known:
-                continue
-            writer.writerow({col: ("" if offer.get(col) is None else offer[col]) for col in CSV_COLUMNS})
-            known.add(offer["id"])
-            added += 1
-    return added
+            self._writer.writeheader()
+            self._file.flush()
+
+    def add(self, offer: dict) -> bool:
+        """Append the offer if its id is new. Returns True when a row was written."""
+        if offer["id"] in self.known:
+            return False
+        self._writer.writerow({col: ("" if offer.get(col) is None else offer[col]) for col in CSV_COLUMNS})
+        self._file.flush()
+        self.known.add(offer["id"])
+        return True
+
+    def close(self) -> None:
+        self._file.close()
+
+    def __enter__(self) -> "RawCsv":
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self.close()
+
+
+def append_csv(offers, path: str | Path) -> int:
+    """Append offers whose `id` is not yet in the CSV. Returns rows added (offers may be a generator)."""
+    with RawCsv(path) as raw:
+        return sum(raw.add(offer) for offer in offers)

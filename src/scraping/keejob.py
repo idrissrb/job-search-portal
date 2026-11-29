@@ -276,8 +276,8 @@ def scrape_categories(session: PoliteSession) -> dict[str, list[str]]:
     return by_offer
 
 
-def scrape(limit: int | None = None, session: PoliteSession | None = None) -> list[dict]:
-    """Scrape the active Keejob offers and return contract rows (see docs/DATA_CONTRACT.md)."""
+def iter_offers(limit: int | None = None, session: PoliteSession | None = None):
+    """Yield the active Keejob offers one by one as contract rows (see docs/DATA_CONTRACT.md)."""
     session = session or PoliteSession()
     scraped_at = now_tunis()
     items = parse_list(session.get_text(LIST_URL))
@@ -286,26 +286,29 @@ def scrape(limit: int | None = None, session: PoliteSession | None = None) -> li
         items = items[:limit]
     categories = scrape_categories(session)
 
-    offers, failed = [], 0
+    failed = 0
     for i, item in enumerate(items, 1):
         try:
             detail = parse_offer_md(session.get_text(item["md_url"]))
         except requests.RequestException as exc:
             log(f"keejob: detail failed for {item['url']}: {exc}")
             detail, failed = None, failed + 1
-        offers.append(build_offer(item, detail, categories.get(item["source_id"], []), scraped_at))
+        yield build_offer(item, detail, categories.get(item["source_id"], []), scraped_at)
         if i % 50 == 0:
             log(f"keejob: {i}/{len(items)} offers")
-    log(f"keejob: done, {len(offers)} offers ({failed} without detail page)")
-    return offers
+    log(f"keejob: done, {len(items)} offers ({failed} without detail page)")
+
+
+def scrape(limit: int | None = None, session: PoliteSession | None = None) -> list[dict]:
+    """All the offers of `iter_offers()` as a list."""
+    return list(iter_offers(limit, session))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Scrape Keejob into data/raw/keejob.csv")
     parser.add_argument("--limit", type=int, help="only the N most recent offers (for testing)")
     args = parser.parse_args()
-    offers = scrape(limit=args.limit)
-    added = append_csv(offers, RAW_DIR / f"{SOURCE}.csv")
+    added = append_csv(iter_offers(limit=args.limit), RAW_DIR / f"{SOURCE}.csv")  # written offer by offer
     log(f"keejob: {added} new offers appended to {RAW_DIR / (SOURCE + '.csv')}")
 
 

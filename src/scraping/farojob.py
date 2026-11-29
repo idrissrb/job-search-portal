@@ -173,27 +173,32 @@ def list_offers(session: PoliteSession, since: date | None, limit: int | None = 
     return items[:limit] if limit else items
 
 
-def scrape(days: int | None = DEFAULT_DAYS, limit: int | None = None,
-           session: PoliteSession | None = None) -> list[dict]:
-    """Scrape Farojob offers posted in the last `days` days (`days=None`: the whole archive)."""
+def iter_offers(days: int | None = DEFAULT_DAYS, limit: int | None = None,
+                session: PoliteSession | None = None):
+    """Yield Farojob offers posted in the last `days` days (`days=None`: the whole archive), one by one."""
     session = session or PoliteSession()
     scraped_at = now_tunis()
     since = date.fromisoformat(scraped_at[:10]) - timedelta(days=days) if days is not None else None
     items = list_offers(session, since, limit)
     log(f"farojob: {len(items)} offers to fetch" + (f" (since {since})" if since else " (whole archive)"))
 
-    offers, failed = [], 0
+    failed = 0
     for i, item in enumerate(items, 1):
         try:
             detail = parse_offer(session.get_text(item["url"]))
         except requests.RequestException as exc:
             log(f"farojob: detail failed for {item['url']}: {exc}")
             detail, failed = None, failed + 1
-        offers.append(build_offer(item, detail, scraped_at))
+        yield build_offer(item, detail, scraped_at)
         if i % 50 == 0:
             log(f"farojob: {i}/{len(items)} offers")
-    log(f"farojob: done, {len(offers)} offers ({failed} without detail page)")
-    return offers
+    log(f"farojob: done, {len(items)} offers ({failed} without detail page)")
+
+
+def scrape(days: int | None = DEFAULT_DAYS, limit: int | None = None,
+           session: PoliteSession | None = None) -> list[dict]:
+    """All the offers of `iter_offers()` as a list."""
+    return list(iter_offers(days, limit, session))
 
 
 def main() -> None:
@@ -203,8 +208,8 @@ def main() -> None:
     group.add_argument("--all", action="store_true", help="the whole archive (~11 700 offers, ~5 h)")
     parser.add_argument("--limit", type=int, help="at most N offers (for testing)")
     args = parser.parse_args()
-    offers = scrape(days=None if args.all else args.days, limit=args.limit)
-    added = append_csv(offers, RAW_DIR / f"{SOURCE}.csv")
+    offers = iter_offers(days=None if args.all else args.days, limit=args.limit)
+    added = append_csv(offers, RAW_DIR / f"{SOURCE}.csv")  # written offer by offer
     log(f"farojob: {added} new offers appended to {RAW_DIR / (SOURCE + '.csv')}")
 
 

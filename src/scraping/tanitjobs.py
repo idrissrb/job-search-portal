@@ -258,32 +258,35 @@ def list_offers(session: PoliteSession, limit: int | None = None) -> list[dict]:
     return items[:limit] if limit else items
 
 
-def scrape(limit: int | None = None, session: PoliteSession | None = None) -> list[dict]:
-    """Scrape the available Tanitjobs offers and return contract rows."""
+def iter_offers(limit: int | None = None, session: PoliteSession | None = None):
+    """Yield the available Tanitjobs offers one by one as contract rows."""
     session = session or PoliteSession()
     scraped_at = now_tunis()
     items = list_offers(session, limit)
     log(f"tanitjobs: {len(items)} offers to fetch")
-    offers, failed = [], 0
+    failed = 0
     for i, item in enumerate(items, 1):
         try:
             detail = parse_offer(session.get_text(item["url"]))
         except requests.RequestException as exc:
             log(f"tanitjobs: detail failed for {item['url']}: {exc}")
             detail, failed = None, failed + 1
-        offers.append(build_offer(item, detail, scraped_at))
+        yield build_offer(item, detail, scraped_at)
         if i % 100 == 0:
             log(f"tanitjobs: {i}/{len(items)} offers")
-    log(f"tanitjobs: done, {len(offers)} offers ({failed} without detail page)")
-    return offers
+    log(f"tanitjobs: done, {len(items)} offers ({failed} without detail page)")
+
+
+def scrape(limit: int | None = None, session: PoliteSession | None = None) -> list[dict]:
+    """All the offers of `iter_offers()` as a list."""
+    return list(iter_offers(limit, session))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Scrape Tanitjobs into data/raw/tanitjobs.csv")
     parser.add_argument("--limit", type=int, help="only the N most recent offers (for testing)")
     args = parser.parse_args()
-    offers = scrape(limit=args.limit)
-    added = append_csv(offers, RAW_DIR / f"{SOURCE}.csv")
+    added = append_csv(iter_offers(limit=args.limit), RAW_DIR / f"{SOURCE}.csv")  # written offer by offer
     log(f"tanitjobs: {added} new offers appended to {RAW_DIR / (SOURCE + '.csv')}")
 
 

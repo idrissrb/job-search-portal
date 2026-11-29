@@ -4,20 +4,26 @@ The pipeline is the bridge between the scrapers (Person A) and the classifier (P
 every offer is stored in data/jobs.db (docs/DATA_CONTRACT.md), and each new or changed offer is
 classified with B's `predict()` so the portal can filter offers by domain.
 
-Usage (step 1): python -m src.pipeline --from-csv data/raw/keejob.csv [more CSVs]
+Usage:
+    python -m src.pipeline                              # scrape the 3 sites, store, classify, dedupe
+    python -m src.pipeline --sources keejob --limit 5   # one site, a few offers (testing)
+    python -m src.pipeline --from-csv data/raw/keejob.csv   # import raw CSVs instead of scraping
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import sqlite3
+import time
 from pathlib import Path
 
 from src import db
 from src.ml import predict as ml
-from src.scraping.common import log
+from src.scraping import farojob, keejob, tanitjobs
+from src.scraping.common import RAW_DIR, RawCsv, log
 
-BATCH = 200  # commit every BATCH offers
+BATCH = 25  # commit every BATCH offers (a crash loses at most BATCH offers in the DB; the CSV keeps them)
+SOURCES = {"keejob": keejob, "farojob": farojob, "tanitjobs": tanitjobs}
 
 
 def current_model_version() -> str:
@@ -74,6 +80,26 @@ def store_offers(conn: sqlite3.Connection, offers, now: str | None = None,
     return counts
 
 
+def run_source(conn: sqlite3.Connection, name: str, version: str, limit: int | None = None) -> dict[str, int]:
+    """Scrape one site and store each offer as soon as it is scraped.
+
+    Every offer goes (1) to data/raw/<site>.csv if its id is new there (for B's training), and
+    (2) to the DB, classified if new or changed. Nothing is kept in memory until the end, so a
+    crash in the middle loses almost nothing.
+    """
+    module = SOURCES[name]
+    new_in_csv = 0
+    with RawCsv(RAW_DIR / f"{name}.csv") as raw:
+        def offers():
+            nonlocal new_in_csv
+            for offer in module.iter_offers(limit=limit):
+                new_in_csv += raw.add(offer)
+                yield offer
+        counts = store_offers(conn, offers(), version=version)  # each offer keeps its own scraped_at
+    counts["new_in_csv"] = new_in_csv
+    return counts
+
+
 def finish(conn: sqlite3.Connection) -> int:
     """End of a run: recompute cross-site duplicates for the whole table (contract "Cross-site duplicates")."""
     copies = db.recompute_duplicates(conn)
@@ -88,26 +114,41 @@ def read_csv(path: str | Path) -> list[dict]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Store + classify offers into data/jobs.db")
-    parser.add_argument("--from-csv", nargs="+", metavar="CSV", required=True,
+    parser = argparse.ArgumentParser(description="Scrape, store and classify job offers into data/jobs.db")
+    parser.add_argument("--sources", nargs="+", choices=list(SOURCES), default=list(SOURCES),
+                        help="sites to scrape (default: all three)")
+    parser.add_argument("--limit", type=int, help="at most N offers per site (testing)")
+    parser.add_argument("--from-csv", nargs="+", metavar="CSV",
                         help="import raw CSVs (contract format) instead of scraping")
     parser.add_argument("--db", default=db.DB_PATH, help="SQLite file (default: data/jobs.db)")
     args = parser.parse_args()
 
+    started = time.monotonic()
     conn = db.connect(args.db)
     version = current_model_version()
     # 1. offers classified by an older model -> re-classify them first (no scraping)
     redone = reclassify(conn, version)
     log(f"pipeline: model {version}: {redone} offers re-classified")
-    # 2. new offers
-    for path in args.from_csv:
-        offers = read_csv(path)
-        counts = store_offers(conn, offers, version=version)  # now=None: keep each offer's own scrape time
-        log(f"pipeline: {path}: {counts['offers']} offers stored, {counts['classified']} classified")
+    # 2. new offers: from CSV files, or scraped site by site
+    if args.from_csv:
+        for path in args.from_csv:
+            counts = store_offers(conn, read_csv(path), version=version)  # keep each offer's own scrape time
+            log(f"pipeline: {path}: {counts['offers']} offers stored, {counts['classified']} classified")
+    else:
+        for name in args.sources:
+            try:
+                counts = run_source(conn, name, version, limit=args.limit)
+            except Exception as exc:  # one site down must not stop the others
+                conn.commit()         # keep what was stored before the error
+                log(f"pipeline: {name} FAILED: {type(exc).__name__}: {exc}")
+                continue
+            log(f"pipeline: {name}: {counts['offers']} offers seen, {counts['new_in_csv']} new, "
+                f"{counts['classified']} classified")
     # 3. duplicates
     copies = finish(conn)
     total = conn.execute("SELECT COUNT(*) FROM offers").fetchone()[0]
-    log(f"pipeline: {total} offers in the DB, {copies} marked as cross-site copies")
+    log(f"pipeline: {total} offers in the DB, {copies} marked as cross-site copies "
+        f"({time.monotonic() - started:.0f} s)")
     conn.close()
 
 
