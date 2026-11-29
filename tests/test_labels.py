@@ -56,6 +56,8 @@ def test_multi_category_majority_and_order():
 
 def test_unknown_and_vague_give_none():
     assert weak_label("farojob", "Autres") is None
+    assert weak_label("keejob", "Ingénieur / Industrie / Production") is None  # seniority, not domain
+    assert weak_label("keejob", "Technicien / Industrie / Production | Maintenance / Qualité") == "industrie_production"
     assert weak_label("tanitjobs", "Catégorie inconnue") is None
     assert weak_label("keejob", None) is None
     assert weak_label("unknown-site", "Informatique") is None
