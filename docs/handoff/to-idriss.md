@@ -100,9 +100,10 @@ Never delete or renumber items.
   Experience with contract v3.1 rule: `1-2 ans` 901, NULL 573, `< 1 an` 430, `2-5 ans` 419, `Aucune` 240…
   → done 2026-11-29: all 25 categories mapped in `src/ml/labels.py` (e.g. Assurances/Banque/Audit → finance, Chimie/Pétrolière → industrie, Restauration → hôtellerie, Juridique/Sécurité/Esthétique → autre). `Stage`, `Bureau d'études`, `Stratégie-Planification`, `Science`, `Recherche`, `Maison` stay unlabelled (vague). Sample: 0 unknown, 97 % labelled (test added). See I10 for the CSV.
 
-- [ ] **F15** 2026-11-29 — **Review needed** (shared files) — branch `a/react-portal-setup`: the portal becomes
+- [x] **F15** 2026-11-29 — **Review needed** (shared files) — branch `a/react-portal-setup`: the portal becomes
   **FastAPI (API, `src/app/`) + React/Vite/TypeScript/Tailwind (`frontend/`)** instead of Streamlit, as we agreed.
   Changes: `CLAUDE.md` (roles: `src/scheduler.py`, `src/app/` (API), `frontend/` for Fares; repo layout; Node.js rule
   `npm ci` + `package-lock.json`; commands), `README.md`, `requirements.in` + `requirements.txt` (**new: `fastapi`**,
   `uvicorn` now listed as direct; only new packages added, nothing upgraded, `pip check` OK).
   After merging, please run `pip install -r requirements.txt`. Node.js is only needed if you work on `frontend/`.
+  → done 2026-11-29: reviewed and agreed, PR #47 merged. `pip install -r requirements.txt` done, `pip check` OK, 76 tests pass.
