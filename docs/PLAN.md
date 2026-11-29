@@ -3,7 +3,7 @@
 ## Week 1
 - [x] **Both** — agree on `docs/DATA_CONTRACT.md` (day 1)
 - [x] **A** — Keejob scraper → `data/raw/keejob.csv`
-- [ ] **A** — Farojob scraper → `data/raw/farojob.csv`
+- [x] **A** — Farojob scraper → `data/raw/farojob.csv`
 - [x] **A** — SQLite `src/db.py` (create table, upsert offers)
 - [x] **B** — Business understanding section (CRISP-DM 1)
 - [x] **B** — Final list of classes + mapping `site_category → class` (`src/ml/labels.py`)

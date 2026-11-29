@@ -131,6 +131,91 @@ def to_governorate(name: str | None) -> str | None:
     return _GOV_BY_KEY.get(norm_key(name))
 
 
+# Frequent cities / districts found in free-text locations -> governorate.
+_CITY_GOV = {
+    "la marsa": "Tunis", "carthage": "Tunis", "jardin de carthage": "Tunis", "berges du lac": "Tunis",
+    "lac 1": "Tunis", "lac 2": "Tunis", "la goulette": "Tunis", "le bardo": "Tunis", "bardo": "Tunis",
+    "centre urbain nord": "Tunis", "el manar": "Tunis", "montplaisir": "Tunis",
+    "ennasr": "Ariana", "la soukra": "Ariana", "raoued": "Ariana", "mnihla": "Ariana", "ghazela": "Ariana",
+    "megrine": "Ben Arous", "rades": "Ben Arous", "ezzahra": "Ben Arous", "hammam lif": "Ben Arous",
+    "mourouj": "Ben Arous", "fouchana": "Ben Arous", "hammamet": "Nabeul", "grombalia": "Nabeul",
+    "korba": "Nabeul", "soliman": "Nabeul", "khzema": "Sousse", "khezama": "Sousse", "sahloul": "Sousse",
+    "msaken": "Sousse", "hammam sousse": "Sousse", "enfidha": "Sousse", "menzel bourguiba": "Bizerte",
+    "mateur": "Bizerte", "djerba": "Médenine", "zarzis": "Médenine", "moknine": "Monastir",
+    "ksar hellal": "Monastir", "bir mcherga": "Zaghouan",
+    # Arabic spellings ("تونس" is left out: it means both Tunis and Tunisia)
+    "سوسة": "Sousse", "صفاقس": "Sfax", "أريانة": "Ariana", "اريانة": "Ariana",
+    "بنزرت": "Bizerte", "نابل": "Nabeul", "المنستير": "Monastir", "بن عروس": "Ben Arous",
+}
+_WHOLE_TUNISIA = re.compile(r"toute la tunisie|tout le territoire|plusieurs (villes|regions|gouvernorats)")
+
+
+def find_governorate(text: str | None) -> str | None:
+    """Governorate mentioned in a free-text location, or None when unknown or several governorates.
+
+    Governorate names win over city names: one governorate named -> it; several -> None;
+    none -> the governorate of the cities named, if they all agree. "Tunisie" (the country) is ignored.
+    """
+    if not text:
+        return None
+    key = f" {norm_key(text)} "
+    if _WHOLE_TUNISIA.search(key):
+        return None
+    named = {gov for k, gov in _GOV_BY_KEY.items() if f" {k} " in key}
+    if named:
+        return named.pop() if len(named) == 1 else None
+    cities = {gov for city, gov in _CITY_GOV.items()
+              if (f" {norm_key(city)} " in key if norm_key(city) else city in text)}
+    return cities.pop() if len(cities) == 1 else None
+
+
+# ---------------------------------------------------------------- HTML / dates
+
+_BLOCK_TAGS = ["p", "div", "li", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "table", "section",
+               "article", "blockquote", "pre"]
+
+
+def html_to_text(element) -> str | None:
+    """BeautifulSoup element -> plain text: tags removed, line breaks kept (contract "Description text")."""
+    if element is None:
+        return None
+    from copy import copy
+    el = copy(element)
+    for tag in el.find_all(["script", "style", "noscript"]):
+        tag.decompose()
+    # Line breaks in the HTML source are not real line breaks: only tags (<br>, <p>, <li>…) make them.
+    for s in el.find_all(string=True):
+        if s.find_parent("pre") is None:
+            s.replace_with(re.sub(r"\s+", " ", str(s)))
+    for br in el.find_all("br"):
+        br.replace_with("\n")
+    for li in el.find_all("li"):
+        li.insert(0, "- ")
+    for tag in el.find_all(_BLOCK_TAGS):
+        tag.insert_after("\n")
+    text = el.get_text("")
+    lines = [re.sub(r"[ \t ]+", " ", line).strip() for line in text.splitlines()]
+    text = "\n".join(lines)
+    text = re.sub(r"\n{3,}", "\n\n", text).strip()
+    return text or None
+
+
+FRENCH_MONTHS = {
+    "janvier": 1, "fevrier": 2, "mars": 3, "avril": 4, "mai": 5, "juin": 6, "juillet": 7,
+    "aout": 8, "septembre": 9, "octobre": 10, "novembre": 11, "decembre": 12,
+}
+
+
+def parse_french_date(text: str | None) -> str | None:
+    """"31 décembre 2026" -> "2026-12-31" (contract DATE); None if no such date in the text."""
+    if not text:
+        return None
+    m = re.search(r"(\d{1,2})(?:er)? ([a-z]+) (\d{4})", norm_key(text))
+    if not m or m.group(2) not in FRENCH_MONTHS:
+        return None
+    return f"{int(m.group(3)):04d}-{FRENCH_MONTHS[m.group(2)]:02d}-{int(m.group(1)):02d}"
+
+
 # ---------------------------------------------------------------- raw CSV
 
 def append_csv(offers: list[dict], path: str | Path) -> int:
