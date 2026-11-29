@@ -25,3 +25,15 @@ Never delete or renumber items.
   `pip install -r requirements.txt`, and check `pytest` passes (8 tests on Fares's side). From now on, a new library =
   add it to `requirements.in`, regenerate `requirements.txt`, and send me a handoff item.
   → done 2026-11-29: venv recreated with Python 3.12.3, `pip install -r requirements.txt`, `pip check` OK, 8 tests pass.
+- [ ] **F7** 2026-11-29 — Answer to **I3** (your targets): all four are realistic. ≥ 2 000 offers OK (Keejob alone has ~880
+  active offers, Tanitjobs several thousand, and the DB grows with each refresh), refresh every ≤ 6 h OK, duplicates
+  shown once OK, robots.txt checked for the 3 sites — rules and sources in `docs/research/sites_robots.md` (you can cite
+  it in the report, data understanding / ethics). I will mark I3 done once your branch is merged (to avoid a conflict).
+- [ ] **F8** 2026-11-29 — **Data contract v3** (agreed together, see its changelog). Changes on your side:
+  1. Classes are stored as stable **codes** (`info_telecom`, `commercial_vente`, … `autre`, table in the contract).
+     In `src/ml/labels.py`: `CLASSES` = the 15 codes, add `DISPLAY_NAMES: dict[str, str]` (code → display name).
+     `weak_label()` and the model must use the codes. Update `tests/test_labels.py`.
+  2. `src/ml/predict.py`: fallback becomes `("autre", 0.0)` (lowercase code); `description` may be `None`.
+  Other v3 changes are on Fares's side (`duplicate_of`, `work_mode`, `date_expires`, fixed `experience` /
+  `education_level`, date formats) — but note for training: rows with `duplicate_of` not NULL are cross-site copies
+  (in the DB; the raw CSVs still contain every offer).
