@@ -8,6 +8,10 @@ from pathlib import Path
 
 MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / "classifier.joblib"
 
+# Written by A's pipeline into the `model_version` column. Set a real name (e.g. "tfidf-logreg-v1")
+# when a model is saved; "none" while no model exists.
+MODEL_VERSION = "none"
+
 
 @lru_cache(maxsize=1)
 def _load_model():

@@ -1,0 +1,250 @@
+"""Weak labels: map each site's own category (`site_category`) to one of the 15 contract classes.
+Owner: Person B (Idriss).
+
+Starting point: Fares's survey `docs/research/site_categories.md` (2026-11-29).
+The class names must match `docs/DATA_CONTRACT.md` exactly (accents included) — tests check it.
+
+Usage:
+    weak_label("keejob", "Informatique / Multimédia")            -> "Informatique & Télécom"
+    weak_label("farojob", "Comptabilité | Finance")               -> "Finance, Comptabilité & Banque"
+    weak_label("tanitjobs", "Catégorie inconnue")                 -> None   (unlabelled, kept out of training)
+"""
+from __future__ import annotations
+
+import re
+import unicodedata
+from collections import Counter
+
+# ---- the 15 classes of the data contract (v2), in contract order ----
+INFO = "Informatique & Télécom"
+COMM = "Commercial & Vente"
+INDU = "Industrie, Production & Qualité"
+ELEC = "Électricité, Électronique & Mécanique"
+FIN = "Finance, Comptabilité & Banque"
+MKT = "Marketing, Communication & Design"
+ADM = "Administration & Secrétariat"
+SVC = "Service Client & Call Center"
+LOG = "Logistique & Transport"
+BTP = "BTP, Architecture & Immobilier"
+SANTE = "Santé & Pharmacie"
+HOT = "Hôtellerie, Tourisme & Restauration"
+ENS = "Enseignement & Formation"
+RH = "Ressources Humaines"
+AUTRE = "Autre"
+
+CLASSES: list[str] = [INFO, COMM, INDU, ELEC, FIN, MKT, ADM, SVC, LOG, BTP, SANTE, HOT, ENS, RH, AUTRE]
+
+# Site categories that are too vague to be a training label: offers with only these stay unlabelled.
+# (They are NOT mapped to "Autre", otherwise "Autre" becomes a bag of random offers.)
+UNLABELLED = None
+
+# ---- per-site mapping: site category (as shown on the site) -> class ----
+SITE_CATEGORY_MAP: dict[str, dict[str, str | None]] = {
+    "tanitjobs": {
+        "Informatique": INFO,
+        "Technologie de l'information": INFO,
+        "Télécommunications": INFO,
+        "Commerce": COMM,
+        "Vente": COMM,
+        "Commerce de détail": COMM,
+        "Developpement des affaires": COMM,
+        "Industrie": INDU,
+        "Agroalimentaire": INDU,
+        "Textile": INDU,
+        "Constrution métallique": INDU,
+        "Controle Qualite": INDU,
+        "Ingenierie": ELEC,
+        "Mécanique": ELEC,
+        "Electricité": ELEC,
+        "Electronique": ELEC,
+        "Automobile": ELEC,
+        "Installation-Entretien-Reparation": ELEC,
+        "Automatisme": ELEC,
+        "Mécatronique": ELEC,
+        "Comptabilité": FIN,
+        "Finance": FIN,
+        "Gestion": FIN,
+        "Marketing": MKT,
+        "Digital Marketing": MKT,
+        "Design": MKT,
+        "Administration": ADM,
+        "Centres d'appels": SVC,
+        "Services à la clientèle": SVC,
+        "Achat - Approvisionnement": LOG,
+        "Distribution": LOG,
+        "Transport": LOG,
+        "Supply chain": LOG,
+        "Construction": BTP,
+        "Immobilier": BTP,
+        "Architecture d'intérieur": BTP,
+        "Santé": SANTE,
+        "Pharmaceutiques": SANTE,
+        "Hôtellerie et Tourisme": HOT,
+        "Enseignement": ENS,
+        "Formation": ENS,
+        "Ressources humaines": RH,
+        "Consulting": AUTRE,
+        "Agriculture": AUTRE,
+    },
+    "keejob": {
+        "Informatique / Multimédia": INFO,
+        "Télécoms / Réseaux": INFO,
+        "Commercial / Vente / Distribution": COMM,
+        "Export / Transit": COMM,
+        "Textile / Cuir": INDU,
+        "Technicien / Industrie / Production": INDU,
+        "Agent Polyvalent / Ouvrier Spécialisé": INDU,
+        "Maintenance / Qualité": INDU,
+        "Cosmétique / Parfumerie / Luxe": INDU,
+        "Ingénieur / Industrie / Production": ELEC,
+        "Électronique / Électricité / Énergie": ELEC,
+        "Automobile / Moteurs / Engins Mécaniques": ELEC,
+        "Comptabilité / Gestion Finance / Audit": FIN,
+        "Banque / Assurances / Finance Marché": FIN,
+        "Marketing / Publicité / Communication": MKT,
+        "Journalisme / Traduction / Édition": MKT,
+        "Culture / Audiovisuel": MKT,
+        "Administration / Secrétariat": ADM,
+        "Call Center / Télévente": SVC,
+        "Achats / Logistique": LOG,
+        "Transport / Livraison / Manutention": LOG,
+        "Bâtiment Travaux Public Btp": BTP,
+        "Architecture / Immobilier": BTP,
+        "Santé / Paramédical / Optique": SANTE,
+        "Chimie / Biologie / Physique": SANTE,
+        "Tourisme / Hôtellerie / Restauration / Loisirs": HOT,
+        "Enseignement / Formation": ENS,
+        "Ressources Humaines / Social": RH,
+        "Consultant / Étude / Conseil": AUTRE,
+        "Direction / Management / Stratégie": AUTRE,
+        "Agricuture / Agro-Alimentaire / Environnement": AUTRE,
+        "Aéronautique / Aviation / Voyages": AUTRE,
+        "Artisanat / Métiers De L'Art": AUTRE,
+        "Droit / Fiscalité / Juridique": AUTRE,
+        "Gardiennage / Sécurité": AUTRE,
+    },
+    "farojob": {
+        "Informatique": INFO,
+        "Statistiques": INFO,
+        "Telecommunication": INFO,
+        "Commerce": COMM,
+        "Import / Export": COMM,
+        "Agro-alimentaire": INDU,
+        "Textile": INDU,
+        "Confection": INDU,
+        "Plasturgie": INDU,
+        "Industrie Métalliques": INDU,
+        "Production": INDU,
+        "Maintenance industrielle": INDU,
+        "Chimie": INDU,
+        "Cosmétique": INDU,
+        "Automobile": ELEC,
+        "Industrie électro-mécaniques": ELEC,
+        "Génie électrique": ELEC,
+        "Energie": ELEC,
+        "Aéronautique": ELEC,
+        "Aviation": ELEC,
+        "Hydraulique": ELEC,
+        "Comptabilité": FIN,
+        "Finance": FIN,
+        "Gestion": FIN,
+        "Audit": FIN,
+        "Fiscalité": FIN,
+        "Banque": FIN,
+        "Assurances": FIN,
+        "Economie": FIN,
+        "Marketing": MKT,
+        "Communication": MKT,
+        "Audiovisuel": MKT,
+        "Journalisme": MKT,
+        "Rédaction": MKT,
+        "Traduction": MKT,
+        "Animation": MKT,
+        "Décor": MKT,
+        "Administratif": ADM,
+        "Assistante de direction": ADM,
+        "Documentation": ADM,
+        "Call Center": SVC,
+        "Langues": SVC,
+        "Transport": LOG,
+        "Logistique": LOG,
+        "Immobilier": BTP,
+        "Génie civil": BTP,
+        "Architecture": BTP,
+        "Santé": SANTE,
+        "Biologie": SANTE,
+        "Tourisme": HOT,
+        "Cuisine": HOT,
+        "Enseignement": ENS,
+        "Formation": ENS,
+        "Ressources Humaines": RH,
+        "Psychologie": RH,
+        "Consulting": AUTRE,
+        "Management": AUTRE,
+        "Agriculture": AUTRE,
+        "Artisanat": AUTRE,
+        "Droit": AUTRE,
+        "Sécurité": AUTRE,
+        "Sport": AUTRE,
+        "Fonction Publique": AUTRE,
+        "Physique": AUTRE,
+        "Autres": UNLABELLED,  # Farojob's catch-all: no information about the domain
+    },
+}
+
+SEPARATOR = " | "  # contract: several site categories are joined with " | " in site order
+
+
+def normalize(text: str) -> str:
+    """Lowercase, strip accents, unify apostrophes/dashes, collapse spaces — so small spelling
+    differences between scrapes ("Electricité" vs "Électricité", extra spaces) still match."""
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    text = text.lower().replace("’", "'").replace("–", "-")
+    return re.sub(r"\s+", " ", text).strip()
+
+
+_NORMALIZED_MAP: dict[str, dict[str, str | None]] = {
+    source: {normalize(cat): cls for cat, cls in cats.items()}
+    for source, cats in SITE_CATEGORY_MAP.items()
+}
+
+
+def map_category(source: str, category: str) -> str | None:
+    """Class of ONE site category, or None if unknown / too vague."""
+    return _NORMALIZED_MAP.get(source, {}).get(normalize(category))
+
+
+def weak_label(source: str | None, site_category: str | None) -> str | None:
+    """Weak label of an offer from its `site_category` (possibly several joined with " | ").
+
+    Rule when an offer has several categories:
+      1. keep only the categories we can map;
+      2. ignore "Autre" if at least one specific class is present;
+      3. take the most frequent class; on a tie, the one whose category comes first on the site.
+    Returns None when nothing can be mapped (the offer is left out of training / sent to manual check).
+    """
+    if not source or not site_category:
+        return None
+    classes = [c for c in (map_category(source, part) for part in site_category.split("|")) if c]
+    if not classes:
+        return None
+    specific = [c for c in classes if c != AUTRE]
+    if specific:
+        classes = specific
+    counts = Counter(classes)
+    best = max(counts.values())
+    return next(c for c in classes if counts[c] == best)
+
+
+def unknown_categories(source: str, site_categories) -> Counter:
+    """Count site categories that are not in the mapping (to spot new categories in scraped data)."""
+    missing: Counter = Counter()
+    for value in site_categories:
+        if not isinstance(value, str):
+            continue
+        for part in value.split("|"):
+            part = part.strip()
+            if part and normalize(part) not in _NORMALIZED_MAP.get(source, {}):
+                missing[part] += 1
+    return missing
