@@ -1,7 +1,7 @@
 """Text preprocessing for the domain classifier. Owner: Person B (Idriss).
 
 Input (data contract): `title` + `description` as written on the site — HTML already removed, line breaks
-kept, original case/accents, mostly French, sometimes English, rarely Arabic.
+kept, original case/accents, mostly French, sometimes English, ~2–3 % Arabic (kept, normalized).
 
 Two steps, so that the saved model contains its own cleaning (predict() passes raw text):
     build_text(title, description)  -> raw text, title repeated to weigh more   (called by predict / train)
@@ -77,8 +77,11 @@ _URL = re.compile(r"https?://\S+|www\.\S+")
 _EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
 _PHONE = re.compile(r"(?:\+|00)?216[\s.-]?\d{2}[\s.-]?\d{3}[\s.-]?\d{3}|\b\d{2}[\s.]\d{3}[\s.]\d{3}\b")
 _GENDER = re.compile(r"\(?\b[hf]\s*/\s*[fh]\b\)?")  # "(H/F)", "F/H"
-_ARABIC = re.compile(r"[؀-ۿݐ-ݿ]+")  # rare in these sites; dropped (see README of the report)
-_NON_ALNUM = re.compile(r"[^a-z0-9]+")  # after accent stripping
+# Arabic (≈ 2–3 % of offers, some fully in Arabic): KEPT, lightly normalized — dropping it left those offers empty.
+_AR_DIACRITICS = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]")  # harakat + tatweel
+_AR_NORMALIZE = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ة": "ه", "ؤ": "و", "ئ": "ي"})
+_NON_ALNUM = re.compile(r"[^a-z0-9\u0621-\u064A]+")  # after accent stripping: latin letters, digits, Arabic letters
+_LIGATURES = str.maketrans({"œ": "oe", "æ": "ae"})  # NFKD does not split them ("œuvre" -> "uvre")
 
 # ---------------------------------------------------------------------------------------------
 # 3. Stopwords (accent-free, lowercase) — French + English + job-ad boilerplate + places.
@@ -120,6 +123,9 @@ niveau diplome diplomee bac salaire remuneration attractive selon date limite ur
 immediatement plein temps cdi cdd sivp stage stagiaire stages pfe contrat contrats interim freelance
 job jobs hiring position role team company work working looking join apply applicants candidate required
 skills requirements years year
+sens assurer maitrise maitriser bonne bon bonnes capacite capacites aptitude aptitudes complementaires rigueur
+rigoureux rigoureuse esprit organisation organise organisee travail connaissance connaissances outils autonomie
+autonome excellente excellent
 """.split())
 
 # Places say nothing about the domain but can create false correlations (e.g. "sfax" <-> industry).
@@ -129,14 +135,22 @@ manouba medenine monastir nabeul sfax sidi bouzid siliana sousse tataouine tozeu
 marsa menzah ennasr berges grand gouvernorat ville region
 """.split())
 
-STOPWORDS = FRENCH_STOPWORDS | ENGLISH_STOPWORDS | BOILERPLATE | PLACES
+# Arabic: function words + job-ad boilerplate (after normalization: ة->ه, أ/إ/آ->ا, ى->ي).
+ARABIC_STOPWORDS = set("""
+في من على الى عن مع او و ثم ان هذا هذه ذلك التي الذي الذين كل بعض عند لدى بين حسب ما لا قد كما
+اعلان انتداب مناظره المترشح المترشحين الترشحات الشروط المطلوبه شروط تاريخ عدد سنه لسنه
+""".split())
+ARABIC_STOPWORDS = {w.translate(_AR_NORMALIZE) for w in ARABIC_STOPWORDS}  # same normalization as the text (على -> علي)
+
+STOPWORDS = FRENCH_STOPWORDS | ENGLISH_STOPWORDS | BOILERPLATE | PLACES | ARABIC_STOPWORDS
 
 
 def clean_text(text: str | None) -> str:
     """Normalize one raw offer text for TF-IDF.
 
-    lowercase → protect tech terms (c++, .net, power bi…) → remove URLs, emails, phones, "(H/F)", Arabic
-    → strip accents → keep letters/digits only → drop stopwords, pure numbers and 1-letter tokens.
+    lowercase → protect tech terms (c++, .net, power bi…) → remove URLs, emails, phones, "(H/F)"
+    → normalize Arabic, split œ/æ → strip accents → keep letters/digits only
+    → drop stopwords (FR, EN, AR, job-ad boilerplate, places), pure numbers and 1-letter tokens.
     """
     if not isinstance(text, str) or not text:
         return ""
@@ -147,7 +161,7 @@ def clean_text(text: str | None) -> str:
     text = _GENDER.sub(" ", text)
     for pattern, repl in _TECH_TERMS:
         text = pattern.sub(repl, text)
-    text = _ARABIC.sub(" ", text)
+    text = _AR_DIACRITICS.sub("", text).translate(_AR_NORMALIZE).translate(_LIGATURES)
     text = strip_accents(text)
     tokens = _NON_ALNUM.sub(" ", text).split()
     tokens = [t for t in tokens if len(t) > 1 and not t.isdigit() and t not in STOPWORDS]

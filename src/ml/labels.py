@@ -111,11 +111,14 @@ SITE_CATEGORY_MAP: dict[str, dict[str, str | None]] = {
         "Commercial / Vente / Distribution": COMM,
         "Export / Transit": COMM,
         "Textile / Cuir": INDU,
-        "Technicien / Industrie / Production": INDU,
+        # Keejob groups these two by SENIORITY, not by domain (they contain technico-commercial, IT support,
+        # hotliner… offers): too vague to be a label. With another category, that one decides.
+        # Measured on 984 offers (2026-11-29): logreg test macro F1 0.49 -> 0.59.
+        "Technicien / Industrie / Production": UNLABELLED,
         "Agent Polyvalent / Ouvrier Spécialisé": INDU,
         "Maintenance / Qualité": INDU,
         "Cosmétique / Parfumerie / Luxe": INDU,
-        "Ingénieur / Industrie / Production": ELEC,
+        "Ingénieur / Industrie / Production": UNLABELLED,  # see "Technicien / Industrie / Production"
         "Électronique / Électricité / Énergie": ELEC,
         "Automobile / Moteurs / Engins Mécaniques": ELEC,
         "Comptabilité / Gestion Finance / Audit": FIN,
