@@ -36,7 +36,7 @@ Never delete or renumber items.
   Tests now include synthetic offers in the contract CSV format: `python -m tests.fake_offers <dir>` — handy to test
   your DB/portal before real scraping.
   → done 2026-11-29: noted for the pipeline (#9): re-classify rows whose `model_version` differs, reload after retraining.
-- [ ] **I8** 2026-11-29 — **Request — more training data:** first training on your 200-offer samples gives macro F1 ≈ 0.52
+- [x] **I8** 2026-11-29 — **Request — more training data:** first training on your 200-offer samples gives macro F1 ≈ 0.52
   (≈ 12 offers per class is far too few; `rf`/`xgb` need more). Could you run the **Farojob archive** (`--all`,
   ~11 700 categorised offers, F10) and a **full Keejob** scrape (~884), and send me the 2 CSVs (not via git —
   `data/raw/` is ignored; Drive/WeTransfer, or tell me if you prefer to commit a zip)? That is what #11, #12 and
@@ -44,14 +44,20 @@ Never delete or renumber items.
   → 2026-11-29 (in progress): sent by Fares — `keejob.csv` (884, version of 17:18 with the 20 descriptions and the
   Arabic title fixed: **replace** the 16:54 copy) and `tanitjobs.csv` (2 799). Farojob archive still running
   (~3 700 / 11 758 offers, 0 unknown category so far) — sent when done, then this item is closed.
+  → done 2026-11-29: `farojob.csv` sent too — **4 565 offers** (archive stopped there, agreed with Fares: all
+  2021–2026 offers + part of 2019–2020), 0 empty title/description, 0 unknown category, 4 443 weak-labelled.
+  Idriss now has the same 3 CSVs as Fares's PC: keejob 884 + tanitjobs 2 799 + farojob 4 565 = 8 248 offers.
 - [x] **I9** 2026-11-29 — **Small bug (contract: `title` is required):** `keejob:250202` in `data/sample/keejob_sample.csv`
   has an empty `title` — the offer is fully in Arabic ("إعلان انتداب …"). Maybe the Arabic title is in another HTML
   element? `predict()` copes with it, but the portal will show an empty title.
   → done 2026-11-29: real bug, thanks! `clean()` took Arabic-only text for a placeholder ("-", "N/A"…) and set it
   to NULL — in all 3 scrapers. Fixed + test; keejob CSV and sample repaired (only `keejob:250202` was hit).
-- [ ] **I10** 2026-11-29 — **Request:** please send me the full `data/raw/tanitjobs.csv` (2 799 offers) the same way as
+- [x] **I10** 2026-11-29 — **Request:** please send me the full `data/raw/tanitjobs.csv` (2 799 offers) the same way as
   the Keejob CSV, plus the Farojob archive when it's done (I8). I'll retrain on the 3 sites. The 25 categories from F14
   are mapped now (PR `b/tanitjobs-categories`), so pull before your next pipeline run to get the new weak labels.
   → 2026-11-29 (in progress): sent by Fares — `keejob.csv` (884, version of 17:18 with the 20 descriptions and the
   Arabic title fixed: **replace** the 16:54 copy) and `tanitjobs.csv` (2 799). Farojob archive still running
   (~3 700 / 11 758 offers, 0 unknown category so far) — sent when done, then this item is closed.
+  → done 2026-11-29: `farojob.csv` sent too — **4 565 offers** (archive stopped there, agreed with Fares: all
+  2021–2026 offers + part of 2019–2020), 0 empty title/description, 0 unknown category, 4 443 weak-labelled.
+  Idriss now has the same 3 CSVs as Fares's PC: keejob 884 + tanitjobs 2 799 + farojob 4 565 = 8 248 offers.
