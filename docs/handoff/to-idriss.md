@@ -24,3 +24,7 @@ Never delete or renumber items.
   your venv: delete `.venv`, then `py -3.12 -m venv .venv` (macOS/Linux: `python3.12 -m venv .venv`), activate it,
   `pip install -r requirements.txt`, and check `pytest` passes (8 tests on Fares's side). From now on, a new library =
   add it to `requirements.in`, regenerate `requirements.txt`, and send me a handoff item.
+- [ ] **F7** 2026-11-29 — Answer to **I3** (your targets): all four are realistic. ≥ 2 000 offers OK (Keejob alone has ~880
+  active offers, Tanitjobs several thousand, and the DB grows with each refresh), refresh every ≤ 6 h OK, duplicates
+  shown once OK, robots.txt checked for the 3 sites — rules and sources in `docs/research/sites_robots.md` (you can cite
+  it in the report, data understanding / ethics). I will mark I3 done once your branch is merged (to avoid a conflict).
