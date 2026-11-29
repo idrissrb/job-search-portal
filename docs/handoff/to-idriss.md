@@ -46,3 +46,13 @@ Never delete or renumber items.
   the offer, joined with `" | "` in the order of Keejob's category index, e.g.
   `Ingénieur / Industrie / Production | Électronique / Électricité / Énergie`. Only when no category page lists the
   offer, it falls back to the offer's own "Métiers" (precise jobs) — those will show up in `unknown_categories()`.
+- [ ] **F10** 2026-11-29 — Farojob scraper is ready (`python -m src.scraping.farojob`, writes `data/raw/farojob.csv`).
+  Things to know for training / EDA:
+  1. Farojob publishes **few new offers** now (~15 in Sept–Nov 2026), so by default the scraper only takes the
+     last 90 days. But its **archive has ~11 700 offers with categories** — good training data. `--all` scrapes it
+     (~5 h, polite). Tell me (new item) if you want it; I can run it once and send you the CSV.
+  2. Farojob shows **no experience / education level / work mode** → always NULL for `farojob`.
+     `contract_type` is mostly NULL too: Farojob's "type" is "Secteur privé" for most offers (only "Secteur public",
+     "Stage", "Freelance" map to a contract value).
+  3. `site_category` = Farojob categories as shown (`Hydraulique | Industrie électro-mécaniques`). Seen in the
+     first pages and maybe not in your mapping: `Décor` — check with `unknown_categories()`.

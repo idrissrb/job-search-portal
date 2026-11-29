@@ -20,6 +20,9 @@ Our scrapers follow these rules, use a normal User-Agent and wait 1–2 s betwee
 - **Disallowed:** `/wp-admin`, `/wp-login.php`, `/wp-includes`, plugin/theme/cache folders, `/category/*/*`
   (blog), `*/feed`, `*/trackback`, `*/comments`.
 - **Sitemap:** `https://www.farojob.net/sitemap_index.xml` (list of offer URLs).
+- Re-checked 2026-11-29 (scraper): `Disallow: /*?` is commented out in robots.txt. The scraper uses the
+  listing pages `/jobs/page/N/` (15 offers each, newest first) and the offer pages; it never requests `*/feed`.
+- **Activity:** few new offers now (~15 between 2026-09-25 and 2026-11-17), but ~11 700 offers in the archive.
 - Category counts are an **all-time archive** (e.g. Informatique 3 302): filter on `date_posted` to keep recent offers.
 
 ## Tanitjobs — `https://www.tanitjobs.com/robots.txt`
