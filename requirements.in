@@ -1,0 +1,16 @@
+# Direct dependencies (what we import). Exact versions are pinned in requirements.txt.
+requests
+beautifulsoup4
+lxml
+selenium
+pandas
+numpy
+scikit-learn
+xgboost
+joblib
+matplotlib
+seaborn
+jupyter
+streamlit
+apscheduler
+pytest

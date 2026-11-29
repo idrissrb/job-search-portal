@@ -11,8 +11,9 @@ See `docs/PLAN.md` for tasks and `docs/DATA_CONTRACT.md` for the shared data for
 ## Setup
 ```bash
 git clone <repo-url> && cd job-search-portal
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+py -3.12 -m venv .venv            # macOS/Linux: python3.12 -m venv .venv
+.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt   # exact pinned versions, same for both of us
 cp docs/CLAUDE.local.example.md CLAUDE.local.md   # then keep only your block
 ```
 

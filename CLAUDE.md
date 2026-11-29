@@ -75,10 +75,24 @@ src/pipeline.py  scrape → dedupe → classify → store (A calls B's predict()
   returning `(domain, confidence)`. Until the real model exists it returns `("Autre", 0.0)`,
   so A's pipeline runs end-to-end from day 1.
 
+## Same environment for both
+Fares and Idriss must have **exactly the same environment**:
+- **Python 3.12** (`.python-version`). Create the venv with it: `py -3.12 -m venv .venv` (Windows)
+  or `python3.12 -m venv .venv` (macOS/Linux).
+- **Exact library versions** pinned in `requirements.txt` (full `pip freeze`). `requirements.in` lists only
+  the direct dependencies. Always install with `pip install -r requirements.txt`, never a bare `pip install x`.
+- **Adding or upgrading a library:** add it to `requirements.in`, install, regenerate `requirements.txt`
+  (`pip freeze`, keep the header and the `sys_platform == "win32"` markers), commit both files, and send a
+  handoff item telling the teammate to run `pip install -r requirements.txt`.
+- Shared Claude Code config is in the repo (`CLAUDE.md`, `.claude/settings.json`, `.claude/hooks/`); never put
+  project rules in personal settings. Only `CLAUDE.local.md` (who you are) differs between the two machines.
+
 ## Commands
 ```bash
-python -m venv .venv && source .venv/bin/activate
+py -3.12 -m venv .venv              # macOS/Linux: python3.12 -m venv .venv
+.venv\Scripts\activate              # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
+pytest                           # run the tests
 python -m src.pipeline           # scrape + classify + store
 python -m src.ml.train           # train and save models/classifier.joblib
 streamlit run src/app/app.py     # launch the portal
