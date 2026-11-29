@@ -73,3 +73,7 @@ Never delete or renumber items.
   The scale is unchanged, nothing breaks on your side. Reversible: Tanitjobs has no "1 à 2 ans" bucket, so for
   `tanitjobs` `1-2 ans` always means "1 à 3 ans". Merge the PR if you agree, or answer with an item.
   The full Tanitjobs run is restarted with this rule.
+  **Also in the same PR** (pipeline speed): rule "Re-scraping" gets *quick* runs every 6 h (detail page fetched only
+  for new offers; known offers get their list-page fields + `last_seen_at`, re-classified if the title changed) and
+  a *full* run at least once a day (every field updated). A refresh takes ~1 min instead of ~1 h 45. For you:
+  description / categories of a known offer can be up to 1 day old in the DB; the raw CSVs are unchanged.
