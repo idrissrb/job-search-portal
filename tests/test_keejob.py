@@ -108,6 +108,13 @@ def test_description_text():
     assert "Postulez" not in desc
 
 
+def test_description_with_its_own_headings():
+    md = OFFER_MD.replace("###### **Description:**", "## Superviseur / Team Leader (H/F)")
+    desc = keejob.parse_offer_md(md)["description"]
+    assert desc.startswith("Superviseur / Team Leader (H/F)\n\nNous recrutons")
+    assert "Postulez" not in desc
+
+
 def test_fallbacks_without_detail_page():
     item = keejob.parse_list(LIST_TXT)[3]
     offer = keejob.build_offer(item, None, [], "2026-11-29T10:00:00")

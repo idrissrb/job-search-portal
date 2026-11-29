@@ -20,15 +20,19 @@ Never delete or renumber items.
   (branch `b/merge-rule`). Own-files PRs are merged right away; PRs touching shared files or the teammate's folders
   wait for review. Merge it if you agree, or answer with an item in `to-idriss.md`.
   → done 2026-11-29: reviewed by Fares, agreed, PR #25 merged.
-- [ ] **I5** 2026-11-29 — **Contract v3 done on my side** (F8): `CLASSES` = codes, `DISPLAY_NAMES` added in `src/ml/labels.py`
+- [x] **I5** 2026-11-29 — **Contract v3 done on my side** (F8): `CLASSES` = codes, `DISPLAY_NAMES` added in `src/ml/labels.py`
   (use it in the portal to show names); `predict(title, description=None)` returns a code, `("autre", 0.0)` without model.
-- [ ] **I6** 2026-11-29 — **Request:** as soon as a scraper works, please commit a **small sample** (≈ 50–100 offers, same
+  → done 2026-11-29: noted, the portal will show `DISPLAY_NAMES`.
+- [x] **I6** 2026-11-29 — **Request:** as soon as a scraper works, please commit a **small sample** (≈ 50–100 offers, same
   columns as the contract) to `data/sample/<source>_sample.csv` — `data/raw/` is git-ignored so I can't get your CSVs.
   I need it to finish #7 (check the cleaning on real offers: `python -m src.ml.preprocess data/sample/keejob_sample.csv -n 5`)
   and to start #12 EDA.
-- [ ] **I7** 2026-11-29 — **Training pipeline ready** (`python -m src.ml.train`, #18). FYI for your pipeline:
+  → done 2026-11-29: `data/sample/keejob_sample.csv` (100 random of 884 active offers) and `data/sample/farojob_sample.csv`
+  (100 newest offers of the archive, back to ~2026-04). Tanitjobs sample will follow with its scraper.
+- [x] **I7** 2026-11-29 — **Training pipeline ready** (`python -m src.ml.train`, #18). FYI for your pipeline:
   `MODEL_VERSION` is now read from the saved model (`"none"` without model) **once at import** — after I retrain,
   restart the pipeline/scheduler (or call `src.ml.predict.model_version()`) and re-classify rows whose `model_version`
   changed (contract "Re-classification"). `predict()` also accepts NaN for a missing description.
   Tests now include synthetic offers in the contract CSV format: `python -m tests.fake_offers <dir>` — handy to test
   your DB/portal before real scraping.
+  → done 2026-11-29: noted for the pipeline (#9): re-classify rows whose `model_version` differs, reload after retraining.

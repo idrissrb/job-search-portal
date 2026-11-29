@@ -205,8 +205,14 @@ def parse_offer_md(md: str) -> dict:
             title = unescape_md(line[2:].strip())
             continue
         if line.startswith("## "):
-            section = "description" if line[3:].strip().lower() == "description" else "other"
-            continue
+            heading = line[3:].strip().lower()
+            if section != "description" and heading == "description":
+                section = "description"
+                continue
+            if heading == "postuler" or section != "description":
+                section = "other"
+                continue
+            # a "## …" heading written inside the description itself: keep it as text
         if section == "head":
             m = _FIELD.match(line.strip())
             if m:
