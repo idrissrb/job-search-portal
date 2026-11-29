@@ -66,3 +66,11 @@ def test_unknown_and_vague_give_none():
 def test_unknown_categories_report():
     found = unknown_categories("keejob", ["Informatique / Multimédia | Nouveau", None, "Nouveau"])
     assert found == {"Nouveau": 2}
+
+
+def test_tanitjobs_sample_has_no_unknown_category():
+    import pandas as pd
+
+    from src.ml.labels import unknown_categories
+    df = pd.read_csv("data/sample/tanitjobs_sample.csv")
+    assert not unknown_categories("tanitjobs", df["site_category"])
