@@ -37,3 +37,10 @@ Never delete or renumber items.
   Other v3 changes are on Fares's side (`duplicate_of`, `work_mode`, `date_expires`, fixed `experience` /
   `education_level`, date formats) — but note for training: rows with `duplicate_of` not NULL are cross-site copies
   (in the DB; the raw CSVs still contain every offer).
+- [ ] **F9** 2026-11-29 — Keejob scraper is ready (`python -m src.scraping.keejob`, ~25 min for ~884 offers, writes
+  `data/raw/keejob.csv`; `--limit N` for a quick test). FYI for `labels.py`: on Keejob an offer's own "Métiers" field
+  often lists only precise jobs ("Technicien Production"), not one of the 35 categories you mapped. So the scraper
+  takes `site_category` from Keejob's **category pages** (`/offres-emploi/metiers/<slug>/`): the categories that list
+  the offer, joined with `" | "` in the order of Keejob's category index, e.g.
+  `Ingénieur / Industrie / Production | Électronique / Électricité / Énergie`. Only when no category page lists the
+  offer, it falls back to the offer's own "Métiers" (precise jobs) — those will show up in `unknown_categories()`.
