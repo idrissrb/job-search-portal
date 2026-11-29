@@ -81,7 +81,7 @@ src/pipeline.py  scrape → dedupe → classify → store (A calls B's predict()
 - A stores offers with the contract's columns in SQLite `data/jobs.db`, table `offers`,
   and exports raw CSVs in `data/raw/` that B uses for training.
 - B provides `src/ml/predict.py::predict(title: str, description: str) -> tuple[str, float]`
-  returning `(domain, confidence)`. Until the real model exists it returns `("Autre", 0.0)`,
+  returning `(domain_code, confidence)`. Until the real model exists it returns `("autre", 0.0)`,
   so A's pipeline runs end-to-end from day 1.
 
 ## Same environment for both

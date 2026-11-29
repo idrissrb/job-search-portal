@@ -11,10 +11,12 @@ Never delete or renumber items.
 - [x] **I2** 2026-11-29 — `src/ml/labels.py` is ready (branch `b/labels`). FYI for the scrapers: `site_category` is matched
   ignoring accents/case/extra spaces, so keep it as shown on the site. Categories not in the mapping get no label;
   `unknown_categories()` lists them, so tell me (new item) if your scraper sees categories missing from your survey. → done 2026-11-29: noted; scrapers keep site_category raw and I will report unknown categories.
-- [ ] **I3** 2026-11-29 — Business understanding (`docs/report/01_business_understanding.md`, §1.5 and §2.2) sets targets
+- [x] **I3** 2026-11-29 — Business understanding (`docs/report/01_business_understanding.md`, §1.5 and §2.2) sets targets
   that concern your part — tell me (new item) if one is not realistic: **≥ 2 000 offers** in the DB by the end,
   **auto-refresh at least every 6 h**, cross-site duplicates shown once, and polite scraping that **respects each site's
   `robots.txt`** (worth checking the 3 sites before scraping at scale).
-- [ ] **I4** 2026-11-29 — **Review needed** (shared file): PR adding the "push + PR + merge" rule to `CLAUDE.md`
+  → done 2026-11-29: all four realistic, robots.txt checked — see F7 and `docs/research/sites_robots.md`.
+- [x] **I4** 2026-11-29 — **Review needed** (shared file): PR adding the "push + PR + merge" rule to `CLAUDE.md`
   (branch `b/merge-rule`). Own-files PRs are merged right away; PRs touching shared files or the teammate's folders
   wait for review. Merge it if you agree, or answer with an item in `to-idriss.md`.
+  → done 2026-11-29: reviewed by Fares, agreed, PR #25 merged.
