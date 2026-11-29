@@ -83,7 +83,7 @@ def test_without_detail_page():
 
 
 def test_fixed_values():
-    assert tanitjobs.map_experience("1 à 3 ans") is None  # overlaps two contract buckets
+    assert tanitjobs.map_experience("1 à 3 ans") == "1-2 ans"  # contract v3.1: bucket of the lower bound
     assert tanitjobs.map_experience("0 à 1 an") == "< 1 an"
     assert tanitjobs.map_experience("Débutant") == "Aucune"
     assert tanitjobs.map_education("DUT, BTS, Bac + 2") == "Bac+2"

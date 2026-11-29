@@ -54,6 +54,12 @@ and accents). All ML cleaning (lowercasing, stopwords, …) is done by B in `src
 Every site field is updated with the latest values, except `id` and `scraped_at`; `last_seen_at` is set to
 now. If `title` or `description` changed, the offer is classified again.
 
+**Quick and full runs.** A *full* run fetches every offer's detail page and updates every field as above.
+A *quick* run (every 6 h) fetches the detail page only for offers not yet in the DB; for the others it
+updates only the fields shown on the site's list page (title, company, location…) and `last_seen_at`, and
+classifies the offer again if its title changed. A full run happens **at least once a day**, so every field
+is at most one day old.
+
 ### Cross-site duplicates
 The same offer can be published on several sites, with a different `id` on each. **Every offer is kept.**
 - Two offers are duplicates when their normalized `title` + `company` + `date_posted` are equal
@@ -92,8 +98,10 @@ these values (e.g. "Contrat à durée indéterminée" → `CDI`, Tanitjobs categ
 `Sur site`, `Télétravail`, `Hybride`.
 
 ### `experience`
-`Aucune`, `< 1 an`, `1-2 ans`, `2-5 ans`, `5-10 ans`, `> 10 ans` (scale used by Keejob and Farojob).
-The scraper maps the site's wording to the bucket containing it (e.g. "3 ans" → `2-5 ans`); NULL if unclear.
+`Aucune`, `< 1 an`, `1-2 ans`, `2-5 ans`, `5-10 ans`, `> 10 ans` (scale used by Keejob; Farojob shows no experience).
+The scraper maps the site's wording to the bucket containing it (e.g. "3 ans" → `2-5 ans`). A site range that
+overlaps two buckets goes to the bucket of its **lower bound** (the minimum experience asked), e.g. Tanitjobs
+"1 à 3 ans" → `1-2 ans`, "3 à 5 ans" → `2-5 ans`. NULL if unclear.
 
 ### `education_level`
 `Primaire`, `Secondaire`, `Formation professionnelle`, `Bac`, `Bac+1`, `Bac+2`, `Bac+3`, `Bac+4`, `Bac+5`,
@@ -159,3 +167,7 @@ def predict(title: str, description: str | None) -> tuple[str, float]: ...
   `education_level` become fixed values; several `contract_type` values joined with `" | "`; new columns
   `work_mode` and `date_expires`; DATE/DATETIME formats (Tunis time); `description` nullable; exact CSV
   column list and quoting; `governorate` NULL for several governorates.
+- 2026-11-29 — v3.1 (proposed by Fares, review by Idriss in the PR): `experience` — a site range overlapping two
+  buckets goes to the bucket of its lower bound (Tanitjobs "1 à 3 ans" → `1-2 ans`, was NULL). Scale unchanged.
+  Re-scraping: quick runs (detail page only for new offers, list fields for the others) + a full run at least
+  once a day.

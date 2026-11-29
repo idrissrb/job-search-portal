@@ -44,10 +44,12 @@ _CONTRACTS = {
 _NOT_A_CONTRACT = {"temps plein"}  # working time, not a contract type
 _WORK_MODES = {"sur site": "Sur site", "presentiel": "Sur site", "teletravail": "Télétravail",
                "a distance": "Télétravail", "hybride": "Hybride"}
-# Tanitjobs buckets -> contract buckets. "1 à 3 ans" overlaps "1-2 ans" and "2-5 ans": unclear -> NULL.
+# Tanitjobs buckets -> contract buckets. A range overlapping two buckets goes to the bucket of its lower
+# bound (contract v3.1): "1 à 3 ans" -> "1-2 ans".
 _EXPERIENCE = {
     "debutant": "Aucune", "aucune experience": "Aucune", "sans experience": "Aucune",
-    "0 a 1 an": "< 1 an", "moins d un an": "< 1 an", "3 a 5 ans": "2-5 ans", "2 a 5 ans": "2-5 ans",
+    "0 a 1 an": "< 1 an", "moins d un an": "< 1 an", "1 a 3 ans": "1-2 ans", "1 a 2 ans": "1-2 ans",
+    "3 a 5 ans": "2-5 ans", "2 a 5 ans": "2-5 ans",
     "5 a 10 ans": "5-10 ans", "plus de 10 ans": "> 10 ans", "plus 10 ans": "> 10 ans",
 }
 

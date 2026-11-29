@@ -68,6 +68,18 @@ Never delete or renumber items.
      (e.g. map it to `1-2 ans`) — answer with an item.
   3. `contract_type`: "Temps plein" is ignored (working time); "Contrat al Karama" (state-aided contract) → `Autre`.
   → done 2026-11-29: no experience needed — the model only uses title + description, keep NULL / contract v3.1 as is. Categories handled with F14.
+- [x] **F12** 2026-11-29 — **Review needed** (shared file): **data contract v3.1** on branch `a/contract-experience`
+  (answers F11 point 2). `experience`: a site range overlapping two buckets now goes to the bucket of its **lower
+  bound** (minimum experience asked) → Tanitjobs "1 à 3 ans" = `1-2 ans` instead of NULL (~30 % of Tanitjobs offers).
+  The scale is unchanged, nothing breaks on your side. Reversible: Tanitjobs has no "1 à 2 ans" bucket, so for
+  `tanitjobs` `1-2 ans` always means "1 à 3 ans". Merge the PR if you agree, or answer with an item.
+  The full Tanitjobs run is restarted with this rule.
+  **Also in the same PR** (pipeline speed): rule "Re-scraping" gets *quick* runs every 6 h (detail page fetched only
+  for new offers; known offers get their list-page fields + `last_seen_at`, re-classified if the title changed) and
+  a *full* run at least once a day (every field updated). A refresh takes ~1 min instead of ~1 h 45. For you:
+  description / categories of a known offer can be up to 1 day old in the DB; the raw CSVs are unchanged.
+  → done 2026-11-29: reviewed and agreed, PR #38 merged. Lower bound is fine (the model does not use experience).
+  Quick runs OK: a description up to 1 day old in the DB does not matter, training reads the raw CSVs.
 - [x] **F13** 2026-11-29 — **Pipeline ready** (`python -m src.pipeline`, #9). FYI:
   1. Each run asks `model_version()` (not the import-time constant) and re-classifies every row whose
      `model_version` differs, as agreed in I7. Tested with a local model trained by your `src.ml.train` on
