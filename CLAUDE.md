@@ -30,9 +30,29 @@ into a job domain with ML, and display them on a searchable web portal that refr
 - **Sync:** a SessionStart hook (`.claude/hooks/git-sync.sh`) fetches GitHub at startup, fast-forwards a
   clean `main`, and otherwise reports new commits. If it reports teammate commits, mention them to the user
   and, on a feature branch, offer to `git merge origin/main`. Commit + push work before ending a session.
+- **Handoff:** every point one teammate must tell the other goes in the repo, never only in chat — see
+  "Handoff between A and B" below.
 - Keep `docs/PLAN.md` up to date (tick tasks when done).
 - Scrape politely: 1–2 s delay between requests, a normal User-Agent, no parallel hammering.
 - Do not commit scraped data dumps, `.env` files, the SQLite DB, or model files.
+
+## Handoff between A and B
+Two mailboxes, committed in the repo:
+- `docs/handoff/to-idriss.md` — written by Fares's side, items `F1, F2, …`
+- `docs/handoff/to-fares.md` — written by Idriss's side, items `I1, I2, …`
+
+**Sending.** Whenever something needs to be told to the teammate (a change they must make in their
+folders, a decision, a question, a contract change), Claude does not just say "tell Idriss/Fares":
+1. Append an item to the teammate's mailbox with the next number:
+   `- [ ] **F5** YYYY-MM-DD — what to do, and why` (extra lines indented by 2 spaces).
+2. Commit it with the related work and **push the branch** — the item reaches the teammate as soon
+   as the branch is pushed, no need to wait for the PR merge.
+3. Tell the user the item was added.
+
+**Receiving.** The SessionStart hook lists the open items of your mailbox (from your working copy,
+`origin/main` and the teammate's pushed branches). Tell the user about them at the start of the session.
+When an item is handled, change `[ ]` to `[x]` and append `→ done YYYY-MM-DD: short note`, then commit + push.
+Never delete or renumber items. Questions are answered by an item in the other mailbox.
 
 ## Repo layout
 ```

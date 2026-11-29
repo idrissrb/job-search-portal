@@ -1,7 +1,7 @@
 # Plan (~3 weeks)
 
 ## Week 1
-- [ ] **Both** — agree on `docs/DATA_CONTRACT.md` (day 1)
+- [x] **Both** — agree on `docs/DATA_CONTRACT.md` (day 1)
 - [ ] **A** — Keejob scraper → `data/raw/keejob.csv`
 - [ ] **A** — Farojob scraper → `data/raw/farojob.csv`
 - [ ] **A** — SQLite `src/db.py` (create table, upsert offers)
