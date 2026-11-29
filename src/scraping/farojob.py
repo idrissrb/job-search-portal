@@ -22,7 +22,7 @@ from bs4 import BeautifulSoup
 from src.db import now_tunis
 from src.scraping.common import (
     ABROAD, RAW_DIR, PoliteSession, append_csv, clean, find_governorate, html_to_text, join_unique,
-    log, norm_key, parse_french_date,
+    log, names_foreign_country, norm_key, parse_french_date,
 )
 
 SOURCE = "farojob"
@@ -46,18 +46,11 @@ def map_type(job_types: list[str]) -> str | None:
     return join_unique(_TYPES.get(norm_key(t)) for t in job_types)
 
 
-_COUNTRIES = re.compile(
-    r" (france|maroc|algerie|libye|egypte|qatar|emirats|dubai|arabie|saoudite|koweit|oman|bahrein|canada|"
-    r"allemagne|belgique|suisse|italie|espagne|portugal|luxembourg|senegal|mauritanie|cameroun|"
-    r"cote d ivoire|royaume uni|angleterre|usa|etats unis|turquie|malte) "
-)
-
-
 def is_abroad(job_types: list[str], location: str | None) -> bool:
     """Type "Travail à l'étranger", or a foreign country named in the location."""
     if any(norm_key(t) in _ABROAD_TYPES for t in job_types):
         return True
-    return bool(location) and bool(_COUNTRIES.search(f" {norm_key(location)} "))
+    return names_foreign_country(location)
 
 
 def _texts(root, selector: str) -> list[str]:

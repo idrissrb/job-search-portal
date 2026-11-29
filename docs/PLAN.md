@@ -10,7 +10,7 @@
 - [ ] **B** — Text cleaning (`src/ml/preprocess.py`) on the first sample
 
 ## Week 2
-- [ ] **A** — Tanitjobs scraper (Selenium if needed)
+- [x] **A** — Tanitjobs scraper (Selenium not needed)
 - [ ] **A** — Cross-site deduplication + scheduler (auto-refresh every few hours)
 - [ ] **B** — Manual check of ~200 labels
 - [ ] **B** — EDA notebook (offers per class/site/city, text length…)

@@ -147,6 +147,18 @@ _CITY_GOV = {
     "سوسة": "Sousse", "صفاقس": "Sfax", "أريانة": "Ariana", "اريانة": "Ariana",
     "بنزرت": "Bizerte", "نابل": "Nabeul", "المنستير": "Monastir", "بن عروس": "Ben Arous",
 }
+_COUNTRIES = re.compile(
+    r" (france|maroc|algerie|libye|egypte|qatar|emirats|dubai|arabie|saoudite|koweit|oman|bahrein|canada|"
+    r"allemagne|belgique|suisse|italie|espagne|portugal|luxembourg|senegal|mauritanie|cameroun|"
+    r"cote d ivoire|royaume uni|angleterre|usa|etats unis|turquie|malte) "
+)
+
+
+def names_foreign_country(text: str | None) -> bool:
+    """True when the text names a foreign country (offer abroad -> governorate "Étranger")."""
+    return bool(text) and bool(_COUNTRIES.search(f" {norm_key(text)} "))
+
+
 _WHOLE_TUNISIA = re.compile(r"toute la tunisie|tout le territoire|plusieurs (villes|regions|gouvernorats)")
 
 
@@ -197,6 +209,8 @@ def html_to_text(element) -> str | None:
     lines = [re.sub(r"[ \t ]+", " ", line).strip() for line in text.splitlines()]
     text = "\n".join(lines)
     text = re.sub(r"\n{3,}", "\n\n", text).strip()
+    text = re.sub(r"(?m)^(- .*)\n\n(?=- )", r"\1\n", text)  # <li><p>…</p></li>: no blank line between items
+    text = re.sub(r"(?m)^(- .*)\n\n(?=- )", r"\1\n", text)  # second pass for consecutive items
     return text or None
 
 

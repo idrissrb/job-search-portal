@@ -56,3 +56,12 @@ Never delete or renumber items.
      "Stage", "Freelance" map to a contract value).
   3. `site_category` = Farojob categories as shown (`Hydraulique | Industrie électro-mécaniques`). Seen in the
      first pages and maybe not in your mapping: `Décor` — check with `unknown_categories()`.
+- [ ] **F11** 2026-11-29 — Tanitjobs scraper is ready (`python -m src.scraping.tanitjobs`, ~75 min for the ~2 834
+  available offers, writes `data/raw/tanitjobs.csv`; sample will follow in `data/sample/`). FYI:
+  1. `site_category` = Tanitjobs `occupationalCategory`, several per offer, e.g. `Electricité | Industrie | Mécanique`,
+     `Achat - Approvisionnement | Gestion`. Check new names with `unknown_categories()` once you have the sample.
+  2. **Experience**: Tanitjobs buckets are `Débutant`, `0 à 1 an`, `1 à 3 ans`, `3 à 5 ans`, `5 à 10 ans`…
+     `1 à 3 ans` overlaps our `1-2 ans` and `2-5 ans`, so by the contract rule ("NULL if unclear") it is stored as NULL
+     (~30 % of offers in a 13-offer sample). If you need experience as a feature, we can agree on a contract change
+     (e.g. map it to `1-2 ans`) — answer with an item.
+  3. `contract_type`: "Temps plein" is ignored (working time); "Contrat al Karama" (state-aided contract) → `Autre`.
