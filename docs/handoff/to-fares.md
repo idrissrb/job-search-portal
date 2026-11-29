@@ -46,3 +46,6 @@ Never delete or renumber items.
   element? `predict()` copes with it, but the portal will show an empty title.
   → done 2026-11-29: real bug, thanks! `clean()` took Arabic-only text for a placeholder ("-", "N/A"…) and set it
   to NULL — in all 3 scrapers. Fixed + test; keejob CSV and sample repaired (only `keejob:250202` was hit).
+- [ ] **I10** 2026-11-29 — **Request:** please send me the full `data/raw/tanitjobs.csv` (2 799 offers) the same way as
+  the Keejob CSV, plus the Farojob archive when it's done (I8). I'll retrain on the 3 sites. The 25 categories from F14
+  are mapped now (PR `b/tanitjobs-categories`), so pull before your next pipeline run to get the new weak labels.
