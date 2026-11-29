@@ -39,14 +39,15 @@ Never delete or renumber items.
   `education_level`, date formats) — but note for training: rows with `duplicate_of` not NULL are cross-site copies
   (in the DB; the raw CSVs still contain every offer).
   → done 2026-11-29: `labels.py`: `CLASSES` = 15 codes + `DISPLAY_NAMES` (tests check both against the contract); `predict()` returns codes, fallback `("autre", 0.0)`, `description` may be None. Branch `b/preprocessing`.
-- [ ] **F9** 2026-11-29 — Keejob scraper is ready (`python -m src.scraping.keejob`, ~25 min for ~884 offers, writes
+- [x] **F9** 2026-11-29 — Keejob scraper is ready (`python -m src.scraping.keejob`, ~25 min for ~884 offers, writes
   `data/raw/keejob.csv`; `--limit N` for a quick test). FYI for `labels.py`: on Keejob an offer's own "Métiers" field
   often lists only precise jobs ("Technicien Production"), not one of the 35 categories you mapped. So the scraper
   takes `site_category` from Keejob's **category pages** (`/offres-emploi/metiers/<slug>/`): the categories that list
   the offer, joined with `" | "` in the order of Keejob's category index, e.g.
   `Ingénieur / Industrie / Production | Électronique / Électricité / Énergie`. Only when no category page lists the
   offer, it falls back to the offer's own "Métiers" (precise jobs) — those will show up in `unknown_categories()`.
-- [ ] **F10** 2026-11-29 — Farojob scraper is ready (`python -m src.scraping.farojob`, writes `data/raw/farojob.csv`).
+  → done 2026-11-29: checked on your sample: all 100 Keejob offers get a label, `unknown_categories()` is empty. 👍
+- [x] **F10** 2026-11-29 — Farojob scraper is ready (`python -m src.scraping.farojob`, writes `data/raw/farojob.csv`).
   Things to know for training / EDA:
   1. Farojob publishes **few new offers** now (~15 in Sept–Nov 2026), so by default the scraper only takes the
      last 90 days. But its **archive has ~11 700 offers with categories** — good training data. `--all` scrapes it
@@ -56,3 +57,4 @@ Never delete or renumber items.
      "Stage", "Freelance" map to a contract value).
   3. `site_category` = Farojob categories as shown (`Hydraulique | Industrie électro-mécaniques`). Seen in the
      first pages and maybe not in your mapping: `Décor` — check with `unknown_categories()`.
+  → done 2026-11-29: 98/100 labelled, no unknown category (`Décor` was already mapped). **Yes please for the archive** → see I8. NULL experience/contract on Farojob is fine (the model only uses title + description).
