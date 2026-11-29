@@ -2,15 +2,25 @@
 import re
 from pathlib import Path
 
-from src.ml.labels import AUTRE, CLASSES, SITE_CATEGORY_MAP, unknown_categories, weak_label
+from src.ml.labels import AUTRE, CLASSES, DISPLAY_NAMES, SITE_CATEGORY_MAP, unknown_categories, weak_label
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_classes_match_data_contract():
+def _contract_classes():
     contract = (ROOT / "docs" / "DATA_CONTRACT.md").read_text(encoding="utf-8")
-    contract_classes = re.findall(r"^\| \d+ \| `([^`]+)`", contract, flags=re.M)
-    assert CLASSES == contract_classes
+    return re.findall(r"^\| \d+ \| `([^`]+)` \| ([^|]+?) \|", contract, flags=re.M)
+
+
+def test_classes_match_data_contract():
+    assert CLASSES == [code for code, _ in _contract_classes()]
+
+
+def test_display_names_match_data_contract():
+    assert list(DISPLAY_NAMES) == CLASSES
+    for code, display in _contract_classes():
+        # the contract may add a short description in brackets, e.g. "Autre (management, droit…)"
+        assert display.split(" (")[0] == DISPLAY_NAMES[code], code
 
 
 def test_every_mapped_value_is_a_contract_class():
@@ -28,7 +38,7 @@ def test_every_surveyed_category_is_mapped():
 
 
 def test_single_category():
-    assert weak_label("keejob", "Informatique / Multimédia") == "Informatique & Télécom"
+    assert weak_label("keejob", "Informatique / Multimédia") == "info_telecom"
 
 
 def test_normalization_accents_case_spaces():
@@ -36,11 +46,11 @@ def test_normalization_accents_case_spaces():
 
 
 def test_multi_category_majority_and_order():
-    assert weak_label("farojob", "Comptabilité | Finance") == "Finance, Comptabilité & Banque"
+    assert weak_label("farojob", "Comptabilité | Finance") == "finance_compta"
     # tie -> first in site order
-    assert weak_label("farojob", "Marketing | Informatique") == "Marketing, Communication & Design"
+    assert weak_label("farojob", "Marketing | Informatique") == "marketing_comm"
     # Autre is ignored when a specific class exists
-    assert weak_label("farojob", "Management | Informatique") == "Informatique & Télécom"
+    assert weak_label("farojob", "Management | Informatique") == "info_telecom"
     assert weak_label("farojob", "Management") == AUTRE
 
 
