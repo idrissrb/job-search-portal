@@ -159,6 +159,8 @@ def test_category_pages():
 
 def test_common_clean_and_join():
     assert common.clean("  Non spécifié ") is None
+    assert common.clean(" -- ") is None
+    assert common.clean("عمال و عاملات في الانتاج") == "عمال و عاملات في الانتاج"  # Arabic is not a placeholder
     assert common.clean(" A  B ") == "A B"
     assert common.join_unique(["CDI", "", "CDI", "SIVP"]) == "CDI | SIVP"
     assert common.join_unique([]) is None

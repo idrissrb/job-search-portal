@@ -96,7 +96,10 @@ def clean(value: str | None) -> str | None:
     if value is None:
         return None
     value = re.sub(r"[ \t ]+", " ", value).strip()
-    return None if norm_key(value) in PLACEHOLDERS else value
+    key = norm_key(value)  # Latin letters only: Arabic text gives "" here but is NOT a placeholder
+    if key in PLACEHOLDERS and (key or not re.search(r"[^\W_]", value)):
+        return None
+    return value
 
 
 def join_unique(values) -> str | None:

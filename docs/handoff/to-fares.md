@@ -41,6 +41,8 @@ Never delete or renumber items.
   ~11 700 categorised offers, F10) and a **full Keejob** scrape (~884), and send me the 2 CSVs (not via git —
   `data/raw/` is ignored; Drive/WeTransfer, or tell me if you prefer to commit a zip)? That is what #11, #12 and
   the real #18/#13 runs need.
-- [ ] **I9** 2026-11-29 — **Small bug (contract: `title` is required):** `keejob:250202` in `data/sample/keejob_sample.csv`
+- [x] **I9** 2026-11-29 — **Small bug (contract: `title` is required):** `keejob:250202` in `data/sample/keejob_sample.csv`
   has an empty `title` — the offer is fully in Arabic ("إعلان انتداب …"). Maybe the Arabic title is in another HTML
   element? `predict()` copes with it, but the portal will show an empty title.
+  → done 2026-11-29: real bug, thanks! `clean()` took Arabic-only text for a placeholder ("-", "N/A"…) and set it
+  to NULL — in all 3 scrapers. Fixed + test; keejob CSV and sample repaired (only `keejob:250202` was hit).
