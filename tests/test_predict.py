@@ -14,7 +14,7 @@ def test_fallback_without_model(monkeypatch, tmp_path):
     monkeypatch.setattr(predict_module, "MODEL_PATH", tmp_path / "missing.joblib")
     predict_module._load_model.cache_clear()
     assert predict_module.predict("Comptable", None) == ("autre", 0.0)
-    assert predict_module.MODEL_VERSION == "none"
+    assert predict_module.model_version() == "none"  # not the constant: it depends on the machine's saved model
 
 
 def test_saved_pipeline_with_cleaning_predicts_codes(monkeypatch, tmp_path):
