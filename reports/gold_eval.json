@@ -1,0 +1,136 @@
+{
+  "n_train": 7845,
+  "n_gold": 200,
+  "results": {
+    "site_category": {
+      "macro_f1": 0.584,
+      "accuracy": 0.595
+    },
+    "baseline_majority": {
+      "macro_f1": 0.006,
+      "accuracy": 0.05
+    },
+    "baseline_keywords": {
+      "macro_f1": 0.65,
+      "accuracy": 0.655
+    },
+    "logreg": {
+      "macro_f1": 0.779,
+      "accuracy": 0.76
+    },
+    "nb": {
+      "macro_f1": 0.707,
+      "accuracy": 0.69
+    },
+    "rf": {
+      "macro_f1": 0.665,
+      "accuracy": 0.655
+    }
+  },
+  "best": "logreg",
+  "per_class": {
+    "admin_secretariat": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1-score": 0.6666666666666666,
+      "support": 10.0
+    },
+    "autre": {
+      "precision": 1.0,
+      "recall": 0.6,
+      "f1-score": 0.75,
+      "support": 5.0
+    },
+    "btp_immobilier": {
+      "precision": 0.8888888888888888,
+      "recall": 0.7272727272727273,
+      "f1-score": 0.8,
+      "support": 11.0
+    },
+    "commercial_vente": {
+      "precision": 0.7222222222222222,
+      "recall": 0.65,
+      "f1-score": 0.6842105263157895,
+      "support": 20.0
+    },
+    "elec_meca": {
+      "precision": 0.6470588235294118,
+      "recall": 0.4583333333333333,
+      "f1-score": 0.5365853658536586,
+      "support": 24.0
+    },
+    "enseignement_formation": {
+      "precision": 0.875,
+      "recall": 0.875,
+      "f1-score": 0.875,
+      "support": 8.0
+    },
+    "finance_compta": {
+      "precision": 0.8695652173913043,
+      "recall": 0.8695652173913043,
+      "f1-score": 0.8695652173913043,
+      "support": 23.0
+    },
+    "hotellerie_tourisme": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 5.0
+    },
+    "industrie_production": {
+      "precision": 0.5454545454545454,
+      "recall": 0.8181818181818182,
+      "f1-score": 0.6545454545454545,
+      "support": 22.0
+    },
+    "info_telecom": {
+      "precision": 0.6666666666666666,
+      "recall": 0.8,
+      "f1-score": 0.7272727272727273,
+      "support": 10.0
+    },
+    "logistique_transport": {
+      "precision": 0.9285714285714286,
+      "recall": 0.8125,
+      "f1-score": 0.8666666666666667,
+      "support": 16.0
+    },
+    "marketing_comm": {
+      "precision": 0.8571428571428571,
+      "recall": 0.75,
+      "f1-score": 0.8,
+      "support": 8.0
+    },
+    "rh": {
+      "precision": 1.0,
+      "recall": 0.8181818181818182,
+      "f1-score": 0.9,
+      "support": 11.0
+    },
+    "sante_pharma": {
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1-score": 0.6666666666666666,
+      "support": 7.0
+    },
+    "service_client": {
+      "precision": 0.8260869565217391,
+      "recall": 0.95,
+      "f1-score": 0.8837209302325582,
+      "support": 20.0
+    },
+    "accuracy": 0.76,
+    "macro avg": {
+      "precision": 0.8217771737592708,
+      "recall": 0.7752689942907335,
+      "f1-score": 0.7787266814407662,
+      "support": 200.0
+    },
+    "weighted avg": {
+      "precision": 0.7907716274915764,
+      "recall": 0.76,
+      "f1-score": 0.7597970259209101,
+      "support": 200.0
+    }
+  }
+}
