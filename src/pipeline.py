@@ -14,22 +14,20 @@ from __future__ import annotations
 
 import argparse
 import csv
-import logging
 import os
 import sqlite3
 import sys
 import time
-from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from src import db
 from src.ml import predict as ml
 from src.scraping import farojob, keejob, tanitjobs
-from src.scraping.common import LOGGER, RAW_DIR, RawCsv, log
+from src.scraping.common import LOG_DIR, LOGGER, RAW_DIR, RawCsv, log, log_to_file
 
 BATCH = 25  # commit every BATCH offers (a crash loses at most BATCH offers in the DB; the CSV keeps them)
 SOURCES = {"keejob": keejob, "farojob": farojob, "tanitjobs": tanitjobs}
-LOG_FILE = db.DB_PATH.parent / "logs" / "pipeline.log"
+LOG_FILE = LOG_DIR / "pipeline.log"
 
 # Exit codes, read by the scheduler
 OK, SITE_FAILED, ALREADY_RUNNING = 0, 1, 2
@@ -77,15 +75,6 @@ class RunLock:
         self._file.close()  # on Linux, closing the file releases the flock
         self._file = None
 
-
-def log_to_file(path: str | Path = LOG_FILE) -> logging.Handler:
-    """Also write log messages, with date and time, to a rotating file (5 x 1 MB max)."""
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    handler = RotatingFileHandler(path, maxBytes=1_000_000, backupCount=4, encoding="utf-8")
-    handler.setFormatter(logging.Formatter("%(asctime)s %(message)s", datefmt="%Y-%m-%dT%H:%M:%S"))
-    LOGGER.addHandler(handler)
-    return handler
 
 
 def current_model_version() -> str:

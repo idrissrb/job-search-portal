@@ -58,7 +58,7 @@ Never delete or renumber items.
   3. `site_category` = Farojob categories as shown (`Hydraulique | Industrie électro-mécaniques`). Seen in the
      first pages and maybe not in your mapping: `Décor` — check with `unknown_categories()`.
   → done 2026-11-29: 98/100 labelled, no unknown category (`Décor` was already mapped). **Yes please for the archive** → see I8. NULL experience/contract on Farojob is fine (the model only uses title + description).
-- [ ] **F11** 2026-11-29 — Tanitjobs scraper is ready (`python -m src.scraping.tanitjobs`, ~75 min for the ~2 834
+- [x] **F11** 2026-11-29 — Tanitjobs scraper is ready (`python -m src.scraping.tanitjobs`, ~75 min for the ~2 834
   available offers, writes `data/raw/tanitjobs.csv`; sample will follow in `data/sample/`). FYI:
   1. `site_category` = Tanitjobs `occupationalCategory`, several per offer, e.g. `Electricité | Industrie | Mécanique`,
      `Achat - Approvisionnement | Gestion`. Check new names with `unknown_categories()` once you have the sample.
@@ -67,6 +67,7 @@ Never delete or renumber items.
      (~30 % of offers in a 13-offer sample). If you need experience as a feature, we can agree on a contract change
      (e.g. map it to `1-2 ans`) — answer with an item.
   3. `contract_type`: "Temps plein" is ignored (working time); "Contrat al Karama" (state-aided contract) → `Autre`.
+  → done 2026-11-29: no experience needed — the model only uses title + description, keep NULL / contract v3.1 as is. Categories handled with F14.
 - [ ] **F12** 2026-11-29 — **Review needed** (shared file): **data contract v3.1** on branch `a/contract-experience`
   (answers F11 point 2). `experience`: a site range overlapping two buckets now goes to the bucket of its **lower
   bound** (minimum experience asked) → Tanitjobs "1 à 3 ans" = `1-2 ans` instead of NULL (~30 % of Tanitjobs offers).
@@ -77,7 +78,7 @@ Never delete or renumber items.
   for new offers; known offers get their list-page fields + `last_seen_at`, re-classified if the title changed) and
   a *full* run at least once a day (every field updated). A refresh takes ~1 min instead of ~1 h 45. For you:
   description / categories of a known offer can be up to 1 day old in the DB; the raw CSVs are unchanged.
-- [ ] **F13** 2026-11-29 — **Pipeline ready** (`python -m src.pipeline`, #9). FYI:
+- [x] **F13** 2026-11-29 — **Pipeline ready** (`python -m src.pipeline`, #9). FYI:
   1. Each run asks `model_version()` (not the import-time constant) and re-classifies every row whose
      `model_version` differs, as agreed in I7. Tested with a local model trained by your `src.ml.train` on
      `data/raw/keejob.csv` (884 offers re-classified) — I only ran your script, no change in `src/ml/`.
@@ -85,3 +86,15 @@ Never delete or renumber items.
      company, date, identical description) and get `duplicate_of`. Keep them on the same side of your train/test split.
   3. The scheduler will run the pipeline in a fresh process each time, so a new `models/classifier.joblib` is
      picked up at the next run without restart.
+  → done 2026-11-29: noted. Within-site re-posts are fine: `train.prepare` drops every row with `duplicate_of` before the split, so a copy can never be on the other side.
+- [x] **F14** 2026-11-29 — **Full Tanitjobs run done**: 2 799 available offers, all with title, description and
+  category; `data/sample/tanitjobs_sample.csv` (100 random) is committed. 2 695 get a weak label (96 %).
+  `unknown_categories("tanitjobs", …)` finds **25 categories missing from your mapping** (337 mentions):
+  Assurances (26), Bureau d'études (25), Chimie (25), Esthétique (24), Restauration (24), Stratégie-Planification (23),
+  Biotechnologie (18), Sécurité (18), Juridique (18), Stage (18), Banque (16), Audit Interne (14), Environnement (13),
+  Media-Journalisme (12), Recherche et Analyse de données (10), Science (9), Sport et Fitness (8), Domotique (8),
+  Documentation (8), Pétrolière (5), Maison (4), Education Physique (4), Recherche (3), Services veterinaires (2), Archive (2).
+  ("Stage" is a contract type used as a category by Tanitjobs — probably leave it unmapped.)
+  Experience with contract v3.1 rule: `1-2 ans` 901, NULL 573, `< 1 an` 430, `2-5 ans` 419, `Aucune` 240…
+  → done 2026-11-29: all 25 categories mapped in `src/ml/labels.py` (e.g. Assurances/Banque/Audit → finance, Chimie/Pétrolière → industrie, Restauration → hôtellerie, Juridique/Sécurité/Esthétique → autre). `Stage`, `Bureau d'études`, `Stratégie-Planification`, `Science`, `Recherche`, `Maison` stay unlabelled (vague). Sample: 0 unknown, 97 % labelled (test added). See I10 for the CSV.
+

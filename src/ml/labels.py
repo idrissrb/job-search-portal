@@ -104,6 +104,33 @@ SITE_CATEGORY_MAP: dict[str, dict[str, str | None]] = {
         "Ressources humaines": RH,
         "Consulting": AUTRE,
         "Agriculture": AUTRE,
+        # added 2026-11-29 from the full run (F14, 25 categories missing, 337 mentions)
+        "Assurances": FIN,
+        "Banque": FIN,
+        "Audit Interne": FIN,
+        "Chimie": INDU,
+        "Pétrolière": INDU,
+        "Domotique": ELEC,
+        "Restauration": HOT,
+        "Biotechnologie": SANTE,
+        "Services veterinaires": SANTE,
+        "Media-Journalisme": MKT,
+        "Recherche et Analyse de données": INFO,
+        "Documentation": ADM,
+        "Archive": ADM,
+        "Education Physique": ENS,
+        "Esthétique": AUTRE,
+        "Juridique": AUTRE,
+        "Sécurité": AUTRE,          # guards; a cybersecurity offer also has "Informatique", which wins over autre
+        "Environnement": AUTRE,
+        "Sport et Fitness": AUTRE,
+        # too vague to be a label (another category of the offer decides)
+        "Stage": UNLABELLED,        # a contract type, not a domain
+        "Bureau d'études": UNLABELLED,  # mechanical, electrical or civil engineering
+        "Stratégie-Planification": UNLABELLED,
+        "Science": UNLABELLED,
+        "Recherche": UNLABELLED,
+        "Maison": UNLABELLED,
     },
     "keejob": {
         "Informatique / Multimédia": INFO,
