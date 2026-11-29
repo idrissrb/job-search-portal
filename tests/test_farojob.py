@@ -117,3 +117,26 @@ def test_parse_french_date():
     assert common.parse_french_date("- 31 décembre 2026") == "2026-12-31"
     assert common.parse_french_date("1er août 2025") == "2025-08-01"
     assert common.parse_french_date("bientôt") is None
+
+
+def test_session_sends_no_cookies(monkeypatch):
+    """Farojob sets one cookie per offer viewed; kept, they make the server answer 400 after ~300 pages."""
+    sent = []
+
+    class Resp:
+        status_code, encoding, text = 200, "utf-8", "ok"
+
+        def raise_for_status(self):
+            pass
+
+    session = common.PoliteSession(delay=0)
+
+    def fake_get(url, timeout):
+        sent.append(len(session._session.cookies))
+        session._session.cookies.set(f"noo_jobs_{len(sent)}", "1")  # what the site does
+        return Resp()
+
+    monkeypatch.setattr(session._session, "get", fake_get)
+    for _ in range(3):
+        session.get_text("https://www.farojob.net/jobs/x/")
+    assert sent == [0, 0, 0]

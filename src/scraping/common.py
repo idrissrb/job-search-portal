@@ -56,6 +56,9 @@ class PoliteSession:
             if wait > 0:
                 time.sleep(wait)
             self._last = time.monotonic()
+            # No cookies: we never log in, and Farojob sets one cookie per offer viewed
+            # ("noo_jobs_<id>"); kept, they grow the Cookie header until the server answers 400.
+            self._session.cookies.clear()
             try:
                 resp = self._session.get(url, timeout=self.timeout)
                 if resp.status_code < 500 and resp.status_code != 429:
