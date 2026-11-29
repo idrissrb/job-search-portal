@@ -25,6 +25,8 @@ into a job domain with ML, and display them on a searchable web portal that refr
 - **Never change the data contract** (`docs/DATA_CONTRACT.md`) silently. It is the interface
   between A and B. Any change must be agreed by both and noted in the file's changelog.
 - Work on a branch (`a/<topic>` for Fares, `b/<topic>` for Idriss) and merge into `main` via PR.
+- **No Claude attribution:** never add `Co-Authored-By: Claude` (or any Claude/AI line) to commit
+  messages, and no "Generated with Claude Code" footer in PRs. Commits are authored by Fares or Idriss only.
 - Keep `docs/PLAN.md` up to date (tick tasks when done).
 - Scrape politely: 1–2 s delay between requests, a normal User-Agent, no parallel hammering.
 - Do not commit scraped data dumps, `.env` files, the SQLite DB, or model files.
