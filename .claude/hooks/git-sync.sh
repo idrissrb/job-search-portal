@@ -27,8 +27,9 @@ emit() {
 handoff() {
   local me other f refs
   [ -f CLAUDE.local.md ] || return 0
-  if grep -q "Person A" CLAUDE.local.md; then me=fares; other=b
-  elif grep -q "Person B" CLAUDE.local.md; then me=idriss; other=a
+  # Only the "I am ..." line counts: the file also names the teammate ("My teammate Fares (Person A)").
+  if grep -q "^I am .*Person A" CLAUDE.local.md; then me=fares; other=b
+  elif grep -q "^I am .*Person B" CLAUDE.local.md; then me=idriss; other=a
   else return 0; fi
   f="docs/handoff/to-$me.md"
   refs="origin/main $(git for-each-ref --format='%(refname:short)' "refs/remotes/origin/$other/" 2>/dev/null)"

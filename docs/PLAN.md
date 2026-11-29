@@ -6,7 +6,7 @@
 - [ ] **A** — Farojob scraper → `data/raw/farojob.csv`
 - [ ] **A** — SQLite `src/db.py` (create table, upsert offers)
 - [ ] **B** — Business understanding section (CRISP-DM 1)
-- [ ] **B** — Final list of classes + mapping `site_category → class` (`src/ml/labels.py`)
+- [x] **B** — Final list of classes + mapping `site_category → class` (`src/ml/labels.py`)
 - [ ] **B** — Text cleaning (`src/ml/preprocess.py`) on the first sample
 
 ## Week 2
