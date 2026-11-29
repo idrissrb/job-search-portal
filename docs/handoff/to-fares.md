@@ -20,3 +20,9 @@ Never delete or renumber items.
   (branch `b/merge-rule`). Own-files PRs are merged right away; PRs touching shared files or the teammate's folders
   wait for review. Merge it if you agree, or answer with an item in `to-idriss.md`.
   → done 2026-11-29: reviewed by Fares, agreed, PR #25 merged.
+- [ ] **I5** 2026-11-29 — **Contract v3 done on my side** (F8): `CLASSES` = codes, `DISPLAY_NAMES` added in `src/ml/labels.py`
+  (use it in the portal to show names); `predict(title, description=None)` returns a code, `("autre", 0.0)` without model.
+- [ ] **I6** 2026-11-29 — **Request:** as soon as a scraper works, please commit a **small sample** (≈ 50–100 offers, same
+  columns as the contract) to `data/sample/<source>_sample.csv` — `data/raw/` is git-ignored so I can't get your CSVs.
+  I need it to finish #7 (check the cleaning on real offers: `python -m src.ml.preprocess data/sample/keejob_sample.csv -n 5`)
+  and to start #12 EDA.

@@ -2,11 +2,11 @@
 Owner: Person B (Idriss).
 
 Starting point: Fares's survey `docs/research/site_categories.md` (2026-11-29).
-The class names must match `docs/DATA_CONTRACT.md` exactly (accents included) — tests check it.
+The class codes and display names must match `docs/DATA_CONTRACT.md` (v3) — tests check it.
 
 Usage:
-    weak_label("keejob", "Informatique / Multimédia")            -> "Informatique & Télécom"
-    weak_label("farojob", "Comptabilité | Finance")               -> "Finance, Comptabilité & Banque"
+    weak_label("keejob", "Informatique / Multimédia")            -> "info_telecom"
+    weak_label("farojob", "Comptabilité | Finance")               -> "finance_compta"
     weak_label("tanitjobs", "Catégorie inconnue")                 -> None   (unlabelled, kept out of training)
 """
 from __future__ import annotations
@@ -15,27 +15,46 @@ import re
 import unicodedata
 from collections import Counter
 
-# ---- the 15 classes of the data contract (v2), in contract order ----
-INFO = "Informatique & Télécom"
-COMM = "Commercial & Vente"
-INDU = "Industrie, Production & Qualité"
-ELEC = "Électricité, Électronique & Mécanique"
-FIN = "Finance, Comptabilité & Banque"
-MKT = "Marketing, Communication & Design"
-ADM = "Administration & Secrétariat"
-SVC = "Service Client & Call Center"
-LOG = "Logistique & Transport"
-BTP = "BTP, Architecture & Immobilier"
-SANTE = "Santé & Pharmacie"
-HOT = "Hôtellerie, Tourisme & Restauration"
-ENS = "Enseignement & Formation"
-RH = "Ressources Humaines"
-AUTRE = "Autre"
+# ---- the 15 classes of the data contract (v3), in contract order ----
+# The DB, the CSVs, the labels and the model use the stable CODE; only the portal/report show DISPLAY_NAMES.
+INFO = "info_telecom"
+COMM = "commercial_vente"
+INDU = "industrie_production"
+ELEC = "elec_meca"
+FIN = "finance_compta"
+MKT = "marketing_comm"
+ADM = "admin_secretariat"
+SVC = "service_client"
+LOG = "logistique_transport"
+BTP = "btp_immobilier"
+SANTE = "sante_pharma"
+HOT = "hotellerie_tourisme"
+ENS = "enseignement_formation"
+RH = "rh"
+AUTRE = "autre"
 
 CLASSES: list[str] = [INFO, COMM, INDU, ELEC, FIN, MKT, ADM, SVC, LOG, BTP, SANTE, HOT, ENS, RH, AUTRE]
 
+DISPLAY_NAMES: dict[str, str] = {
+    INFO: "Informatique & Télécom",
+    COMM: "Commercial & Vente",
+    INDU: "Industrie, Production & Qualité",
+    ELEC: "Électricité, Électronique & Mécanique",
+    FIN: "Finance, Comptabilité & Banque",
+    MKT: "Marketing, Communication & Design",
+    ADM: "Administration & Secrétariat",
+    SVC: "Service Client & Call Center",
+    LOG: "Logistique & Transport",
+    BTP: "BTP, Architecture & Immobilier",
+    SANTE: "Santé & Pharmacie",
+    HOT: "Hôtellerie, Tourisme & Restauration",
+    ENS: "Enseignement & Formation",
+    RH: "Ressources Humaines",
+    AUTRE: "Autre",
+}
+
 # Site categories that are too vague to be a training label: offers with only these stay unlabelled.
-# (They are NOT mapped to "Autre", otherwise "Autre" becomes a bag of random offers.)
+# (They are NOT mapped to "autre", otherwise "autre" becomes a bag of random offers.)
 UNLABELLED = None
 
 # ---- per-site mapping: site category (as shown on the site) -> class ----
@@ -220,7 +239,7 @@ def weak_label(source: str | None, site_category: str | None) -> str | None:
 
     Rule when an offer has several categories:
       1. keep only the categories we can map;
-      2. ignore "Autre" if at least one specific class is present;
+      2. ignore "autre" if at least one specific class is present;
       3. take the most frequent class; on a tie, the one whose category comes first on the site.
     Returns None when nothing can be mapped (the offer is left out of training / sent to manual check).
     """
