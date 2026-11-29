@@ -77,3 +77,11 @@ Never delete or renumber items.
   for new offers; known offers get their list-page fields + `last_seen_at`, re-classified if the title changed) and
   a *full* run at least once a day (every field updated). A refresh takes ~1 min instead of ~1 h 45. For you:
   description / categories of a known offer can be up to 1 day old in the DB; the raw CSVs are unchanged.
+- [ ] **F13** 2026-11-29 — **Pipeline ready** (`python -m src.pipeline`, #9). FYI:
+  1. Each run asks `model_version()` (not the import-time constant) and re-classifies every row whose
+     `model_version` differs, as agreed in I7. Tested with a local model trained by your `src.ml.train` on
+     `data/raw/keejob.csv` (884 offers re-classified) — I only ran your script, no change in `src/ml/`.
+  2. **Duplicates within one site exist too**: on Keejob, 6 offers are re-posts of the same offer (same title,
+     company, date, identical description) and get `duplicate_of`. Keep them on the same side of your train/test split.
+  3. The scheduler will run the pipeline in a fresh process each time, so a new `models/classifier.joblib` is
+     picked up at the next run without restart.

@@ -276,36 +276,50 @@ def scrape_categories(session: PoliteSession) -> dict[str, list[str]]:
     return by_offer
 
 
-def scrape(limit: int | None = None, session: PoliteSession | None = None) -> list[dict]:
-    """Scrape the active Keejob offers and return contract rows (see docs/DATA_CONTRACT.md)."""
+def iter_offers(limit: int | None = None, session: PoliteSession | None = None, known: set[str] | None = None):
+    """Yield the active Keejob offers one by one as contract rows (see docs/DATA_CONTRACT.md).
+
+    `known` (quick run): ids already in the DB. Their detail page is not fetched: they are yielded
+    with the list fields only and `partial=True` (see db.mark_seen).
+    """
     session = session or PoliteSession()
+    known = known or set()
     scraped_at = now_tunis()
     items = parse_list(session.get_text(LIST_URL))
     log(f"keejob: {len(items)} offers in the list")
     if limit:
         items = items[:limit]
-    categories = scrape_categories(session)
+    new = [i for i in items if f"{SOURCE}:{i['source_id']}" not in known]
+    if known:
+        log(f"keejob: quick run, {len(new)} new offers ({len(items) - len(new)} already known)")
+    categories = scrape_categories(session) if new else {}  # only new offers need their categories
 
-    offers, failed = [], 0
+    failed = 0
     for i, item in enumerate(items, 1):
+        if f"{SOURCE}:{item['source_id']}" in known:
+            yield {**build_offer(item, None, [], scraped_at), "partial": True}
+            continue
         try:
             detail = parse_offer_md(session.get_text(item["md_url"]))
         except requests.RequestException as exc:
             log(f"keejob: detail failed for {item['url']}: {exc}")
             detail, failed = None, failed + 1
-        offers.append(build_offer(item, detail, categories.get(item["source_id"], []), scraped_at))
+        yield build_offer(item, detail, categories.get(item["source_id"], []), scraped_at)
         if i % 50 == 0:
             log(f"keejob: {i}/{len(items)} offers")
-    log(f"keejob: done, {len(offers)} offers ({failed} without detail page)")
-    return offers
+    log(f"keejob: done, {len(items)} offers ({failed} without detail page)")
+
+
+def scrape(limit: int | None = None, session: PoliteSession | None = None) -> list[dict]:
+    """All the offers of `iter_offers()` as a list."""
+    return list(iter_offers(limit, session))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Scrape Keejob into data/raw/keejob.csv")
     parser.add_argument("--limit", type=int, help="only the N most recent offers (for testing)")
     args = parser.parse_args()
-    offers = scrape(limit=args.limit)
-    added = append_csv(offers, RAW_DIR / f"{SOURCE}.csv")
+    added = append_csv(iter_offers(limit=args.limit), RAW_DIR / f"{SOURCE}.csv")  # written offer by offer
     log(f"keejob: {added} new offers appended to {RAW_DIR / (SOURCE + '.csv')}")
 
 
