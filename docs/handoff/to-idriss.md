@@ -75,3 +75,12 @@ Never delete or renumber items.
      company, date, identical description) and get `duplicate_of`. Keep them on the same side of your train/test split.
   3. The scheduler will run the pipeline in a fresh process each time, so a new `models/classifier.joblib` is
      picked up at the next run without restart.
+- [ ] **F14** 2026-11-29 — **Full Tanitjobs run done**: 2 799 available offers, all with title, description and
+  category; `data/sample/tanitjobs_sample.csv` (100 random) is committed. 2 695 get a weak label (96 %).
+  `unknown_categories("tanitjobs", …)` finds **25 categories missing from your mapping** (337 mentions):
+  Assurances (26), Bureau d'études (25), Chimie (25), Esthétique (24), Restauration (24), Stratégie-Planification (23),
+  Biotechnologie (18), Sécurité (18), Juridique (18), Stage (18), Banque (16), Audit Interne (14), Environnement (13),
+  Media-Journalisme (12), Recherche et Analyse de données (10), Science (9), Sport et Fitness (8), Domotique (8),
+  Documentation (8), Pétrolière (5), Maison (4), Education Physique (4), Recherche (3), Services veterinaires (2), Archive (2).
+  ("Stage" is a contract type used as a category by Tanitjobs — probably leave it unmapped.)
+  Experience with contract v3.1 rule: `1-2 ans` 901, NULL 573, `< 1 an` 430, `2-5 ans` 419, `Aucune` 240…
