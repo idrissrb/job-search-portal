@@ -1,0 +1,43 @@
+{
+  "offers": 8248,
+  "offers_per_site": {
+    "farojob": 4565,
+    "tanitjobs": 2799,
+    "keejob": 884
+  },
+  "cross_site_duplicates": 46,
+  "with_weak_label_pct": 98.0,
+  "with_weak_label_pct_per_site": {
+    "farojob": 97.4,
+    "keejob": 96.7,
+    "tanitjobs": 99.5
+  },
+  "with_arabic_pct": 1.7,
+  "empty_description_pct": 0.0,
+  "median_description_words": 162,
+  "tunis_grand_tunis_pct": 67.9,
+  "date_posted_range": [
+    "2019-06",
+    "2026-11"
+  ],
+  "domains": {
+    "info_telecom": 1241,
+    "commercial_vente": 1105,
+    "industrie_production": 789,
+    "finance_compta": 743,
+    "elec_meca": 734,
+    "admin_secretariat": 662,
+    "marketing_comm": 559,
+    "service_client": 394,
+    "sante_pharma": 341,
+    "hotellerie_tourisme": 337,
+    "btp_immobilier": 305,
+    "logistique_transport": 276,
+    "enseignement_formation": 248,
+    "autre": 236,
+    "rh": 117
+  },
+  "imbalance_ratio_largest_smallest": 10.6,
+  "hand_checked": 200,
+  "site_label_correct_pct": 62.6
+}
