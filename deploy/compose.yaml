@@ -1,0 +1,77 @@
+# Project "jobsearch" on the home server (tandhim): portal + scheduler + a Tailscale sidecar.
+# Start / update (from the repo root):  docker compose -f deploy/compose.yaml up -d --build
+#
+# Rules for living next to the other projects (tandhim, messenger, camera):
+# - NO port is published on the server: the portal is reachable only through the sidecar's own Tailscale identity
+#   ("jobsearch" → https://jobsearch.<tailnet>.ts.net). The server's own `tailscale serve` is never touched.
+# - memory / CPU limits and a low CPU priority; Docker logs capped.
+
+name: jobsearch
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "5m", max-file: "2" }
+
+x-app: &app
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile
+  image: jobsearch:local
+  restart: unless-stopped
+  environment:
+    TZ: Africa/Tunis
+    JOBS_DB: /app/data/jobs.db
+  volumes:
+    - ../data:/app/data          # jobs.db, raw CSVs, logs (kept on the server, outside the image)
+    - ../models:/app/models:ro   # classifier.joblib sent by Idriss
+  cpu_shares: 256                # low priority: Tandhim and the camera come first
+  logging: *logging
+
+services:
+  ts:
+    # Tailscale sidecar: its own node "jobsearch" in the tailnet, HTTPS certificate included.
+    image: tailscale/tailscale:v1.104.7
+    hostname: jobsearch
+    restart: unless-stopped
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:-}          # deploy/.env; only needed the first time
+      TS_HOSTNAME: jobsearch
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "true"                 # no /dev/net/tun, no extra capability
+      TS_SERVE_CONFIG: /config/serve.json  # https://jobsearch.<tailnet>.ts.net → portal (127.0.0.1:8000)
+    volumes:
+      - ts-state:/var/lib/tailscale
+      - ./serve.json:/config/serve.json:ro
+    mem_limit: 96m
+    memswap_limit: 96m
+    cpus: 0.25
+    cpu_shares: 256
+    pids_limit: 64
+    logging: *logging
+
+  portal:
+    <<: *app
+    network_mode: service:ts             # shares the sidecar's network: reachable only via Tailscale
+    depends_on: [ts]
+    command: ["uvicorn", "src.app.api:app", "--host", "127.0.0.1", "--port", "8000"]
+    mem_limit: 350m
+    memswap_limit: 350m
+    cpus: 0.5
+    pids_limit: 64
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/api/health"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+
+  scheduler:
+    <<: *app
+    # full run 03:00, quick runs 09/15/21 (Tunis time); one run at start
+    command: ["python", "-m", "src.scheduler", "--quick-runs", "--run-now"]
+    mem_limit: 700m
+    memswap_limit: 700m
+    cpus: 0.5
+    pids_limit: 64
+
+volumes:
+  ts-state:

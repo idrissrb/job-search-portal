@@ -1,0 +1,15 @@
+# Not sent to the Docker build (deploy/Dockerfile, context = repo root)
+.git
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+data
+models
+notebooks
+reports
+frontend/node_modules
+frontend/dist
+deploy/.env
+CLAUDE.local.md
+.claude
