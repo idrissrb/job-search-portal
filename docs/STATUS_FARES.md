@@ -6,14 +6,18 @@ Dernière mise à jour : 2026-11-29 (soir).
 
 ## ▶ Reprendre ici (session suivante)
 
-1. Vérifier que la **PR #47** (portail FastAPI + React, fichiers partagés, item F15) est mergée par Idriss ;
-   sinon la lui rappeler. Puis `git pull` et `pip install -r requirements.txt`.
-2. **Étape 1 du portail — remplir la base** : `python -m src.pipeline --from-csv data/raw/tanitjobs.csv`,
-   puis `python -m src.pipeline --sources farojob` (90 jours, ~20 offres) → ~3 700 offres dans `data/jobs.db`.
-   Le modèle local est un modèle de test (Keejob seul) : sans importance, le pipeline reclasse tout dès qu'un
-   nouveau `models/classifier.joblib` est présent. Mieux : demander à Idriss son modèle entraîné sur les 3 sites.
-3. Étape 2 : le backend (`src/app/data.py`, `src/app/api.py`), puis le frontend React (étapes 3 à 7), puis Docker.
-   Plan détaillé plus bas. Expliquer chaque étape à Fares avant de coder.
+État au 2026-11-30 (soir) : **le portail est terminé** (PR du portail mergée), contrat v3.2 mergé (domaine secondaire +
+nouvelle règle des doublons), `predict_top2()` d'Idriss branché (11,9 % des offres ont un 2ᵉ domaine).
+1. Vérifier la **PR #61** (contrat v3.2.1, cas limites des doublons trouvés par Idriss, item F18) : mergée ? sinon la rappeler.
+2. Idriss va envoyer un **nouveau `models/classifier.joblib`** (réentraîné avec les doublons v3.2) : le placer dans
+   `models/`, puis `python -m src.pipeline --quick` reclasse tout.
+3. **Prochaine étape : le déploiement sur `tandhim`** (Docker : image multi-étapes Node → Python ; 2 services :
+   scheduler `--quick-runs --run-now` et portail `uvicorn src.app.api:app` ; volume pour `data/` et `models/` ;
+   `tailscale serve` sur le port 8446 ; limites mémoire). Expliquer à Fares avant de coder, étape par étape.
+4. Plus tard : la partie de Fares dans le rapport (`docs/report/insights.md` contient 42 constats prêts à citer).
+
+**Lancer le portail en local :** `uvicorn src.app.api:app` (API + site compilé sur http://127.0.0.1:8000) ou, pour
+développer, `cd frontend && npm ci && npm run dev` (http://localhost:5173, appels `/api` transmis au port 8000).
 
 ## Ce qui est terminé (tout est mergé dans `main`)
 
@@ -26,6 +30,7 @@ Dernière mise à jour : 2026-11-29 (soir).
 | Outils partagés (session polie sans cookies, gouvernorats, HTML→texte, CSV au fil de l'eau, logs) | `src/scraping/common.py` | — |
 | Pipeline : scrape → stocke → classe (`predict()` d'Idriss) → doublons ; reclassification ; run rapide `--quick` ; verrou ; log ; codes de sortie 0/1/2 | `src/pipeline.py` | #39 |
 | Scheduler : 03:00 run complet, 09/15/21 runs rapides (`--quick-runs`), heure de Tunis, un processus neuf par run | `src/scheduler.py` | #40 |
+| Portail : API FastAPI (offres visibles en mémoire, recherche sans accents, filtres à facettes, stats) + site React/Vite/TS/Tailwind (style job board : bande de recherche noire, cartes pastel par domaine, filtres, panneau Détails, page Statistiques avec Recharts) | `src/app/`, `frontend/` | (PR du portail) |
 | Contrat v3.1 (validé par Idriss) : expérience = borne basse ; runs rapides + run complet quotidien | `docs/DATA_CONTRACT.md` | #38 |
 | Échantillons commités pour Idriss | `data/sample/*_sample.csv` | #33, #40 |
 
