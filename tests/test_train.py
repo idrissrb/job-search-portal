@@ -17,16 +17,24 @@ def test_nan_inputs_from_pandas():
 
 
 def test_duplicates_follow_contract_rule():
+    """Contract v3.2, computed by src.db (same code as the pipeline)."""
     df = pd.DataFrame({
-        "id": ["keejob:1", "farojob:2", "tanitjobs:3", "keejob:4"],
-        "title": ["Comptable", "COMPTABLE ", "Comptable", "Comptable"],
-        "company": ["Délice", "delice", None, "Délice"],
-        "date_posted": ["2026-11-20", "2026-11-20", "2026-11-20", "2026-11-21"],
-        "scraped_at": ["2026-11-29 10:00", "2026-11-29 09:00", "2026-11-29 08:00", "2026-11-29 07:00"],
-    }, index=[10, 11, 12, 13])
+        "id": ["keejob:1", "farojob:2", "tanitjobs:3", "keejob:4", "tanitjobs:5", "tanitjobs:6", "keejob:7",
+               "farojob:2"],
+        "title": ["Comptable", "COMPTABLE ", "Comptable", "Comptable", "Comptable (H/F) | Gabès",
+                  "Comptable (H/F) | Sfax", "Comptable", "COMPTABLE "],
+        "company": ["Délice", "delice", None, "Délice", "Délice", "Délice", "Délice", "delice"],
+        "governorate": [None, None, None, None, "Gabès", "Sfax", None, None],
+        "date_posted": ["2026-11-20", "2026-11-20", "2026-11-20", "2026-11-21", "2026-11-10", "2026-11-10",
+                        "2026-09-01", "2026-11-20"],
+        "scraped_at": ["2026-11-29 10:00", "2026-11-29 09:00", "2026-11-29 08:00", "2026-11-29 07:00",
+                       "2026-11-29 11:00", "2026-11-29 12:00", "2026-11-29 13:00", "2026-11-29 14:00"],
+    }, index=[10, 11, 12, 13, 14, 15, 16, 17])
     dup = mark_duplicates(df)
-    # farojob:2 scraped first -> original; keejob:1 is the copy. NULL company never a duplicate.
-    assert dup.to_dict() == {10: True, 11: False, 12: False, 13: False}
+    # keejob:4 is scraped first -> original. keejob:1, farojob:2 (1 day apart) and tanitjobs:5 ("(H/F) | Gabès")
+    # are copies; tanitjobs:6 is the same ad for another city (the original now has Gabès) -> a new original.
+    # NULL company never a duplicate; > 30 days apart -> not a duplicate; a repeated id is a copy.
+    assert dup.to_dict() == {10: True, 11: True, 12: False, 13: False, 14: True, 15: False, 16: False, 17: True}
 
 
 def test_prepare_labels_dedupes_and_uses_manual_labels(tmp_path):

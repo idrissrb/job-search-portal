@@ -71,8 +71,9 @@ def summary(df: pd.DataFrame, checked_path: Path = CHECKED) -> dict:
         "with_arabic_pct": round(100 * df["has_arabic"].mean(), 1),
         "empty_description_pct": round(100 * (df["desc_words"] == 0).mean(), 1),
         "median_description_words": int(df.loc[df["desc_words"] > 0, "desc_words"].median()),
-        "tunis_grand_tunis_pct": round(100 * df["governorate"].isin(
-            ["Tunis", "Ariana", "Ben Arous", "La Manouba"]).sum() / df["governorate"].notna().sum(), 1),
+        "tunis_grand_tunis_pct": (round(100 * df["governorate"].isin(
+            ["Tunis", "Ariana", "Ben Arous", "La Manouba"]).sum() / df["governorate"].notna().sum(), 1)
+            if df["governorate"].notna().any() else None),
         "date_posted_range": [str(df["month"].min()), str(df["month"].max())],
         "domains": df["weak_label"].value_counts().to_dict(),
         "imbalance_ratio_largest_smallest": round(df["weak_label"].value_counts().max()
