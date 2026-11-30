@@ -7,8 +7,10 @@ Never delete or renumber items.
 - [x] **F1** 2026-11-29 — Data contract v2 (`docs/DATA_CONTRACT.md`): add `MODEL_VERSION = "none"` in `src/ml/predict.py`
   (and set a real name, e.g. `"tfidf-logreg-v1"`, when you save a model). Fares's pipeline writes it to the `model_version` column.
   → done 2026-11-29: `MODEL_VERSION = "none"` added in `src/ml/predict.py`.
-- [ ] **F2** 2026-11-29 — Data contract v2: you own the low-confidence rule. Pick a threshold below which `predict()` returns `Autre`;
+- [x] **F2** 2026-11-29 — Data contract v2: you own the low-confidence rule. Pick a threshold below which `predict()` returns `Autre`;
   the portal just displays what `predict()` returns.
+  → done 2026-11-30: threshold **0.25** (`CONFIDENCE_THRESHOLD` in `src/ml/predict.py`). Below it `predict()` returns
+  `("autre", real confidence)`. Chosen on the 200 hand-checked offers: ~4 % go to autre, macro F1 0.754 → 0.764. See I11.
 - [x] **F3** 2026-11-29 — Data contract v2 has **15 classes** (Data & IA and Réseaux & Télécom merged into `Informatique & Télécom`).
   `src/ml/labels.py` must use exactly those 15 names, accents included.
   → done 2026-11-29: `src/ml/labels.py` uses the 15 names; a test checks them against DATA_CONTRACT.md.

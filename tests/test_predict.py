@@ -38,3 +38,14 @@ def test_saved_pipeline_with_cleaning_predicts_codes(monkeypatch, tmp_path):
     assert 0.5 < conf <= 1.0
     assert predict_module.predict("Comptable", None)[0] == "finance_compta"
     predict_module._load_model.cache_clear()
+
+
+def test_low_confidence_returns_autre_with_real_confidence(monkeypatch, tmp_path):
+    test_saved_pipeline_with_cleaning_predicts_codes(monkeypatch, tmp_path)  # writes tmp_path/classifier.joblib
+    monkeypatch.setattr(predict_module, "MODEL_PATH", tmp_path / "classifier.joblib")
+    predict_module._load_model.cache_clear()
+    code, conf = predict_module.predict("Développeur Django", "Développement d'API web")
+    monkeypatch.setattr(predict_module, "CONFIDENCE_THRESHOLD", conf + 0.01)
+    assert predict_module.predict("Développeur Django", "Développement d'API web") == ("autre", conf)
+    assert predict_module.model_version().endswith(f"+t{conf + 0.01}")
+    predict_module._load_model.cache_clear()

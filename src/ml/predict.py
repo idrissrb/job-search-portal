@@ -12,7 +12,10 @@ from src.ml.preprocess import build_text
 
 MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / "classifier.joblib"
 
-
+# Low-confidence rule (contract, F2): below this confidence predict() returns "autre" (with the real confidence).
+# Chosen on the 200 hand-checked offers (2026-11-30, model trained without them): 0.25 sends ~4 % of offers to
+# "autre", accuracy on the kept ones 74.5 % -> 77 %, macro F1 0.754 -> 0.764 (best of 0 / 0.2 / … / 0.5).
+CONFIDENCE_THRESHOLD = 0.25
 
 @lru_cache(maxsize=1)
 def _load_model():
@@ -23,11 +26,12 @@ def _load_model():
 
 
 def model_version() -> str:
-    """Version of the saved model (set by src.ml.train, e.g. "tfidf-logreg-20261130-1015"); "none" without model."""
+    """Version of the saved model + threshold, e.g. "tfidf-logreg-20261130-1015+t0.25"; "none" without model.
+    The threshold is part of the version so that changing it makes the pipeline re-classify the offers."""
     model = _load_model()
     if model is None:
         return "none"
-    return getattr(model, "model_info_", {}).get("model_version", "unknown")
+    return f"{getattr(model, 'model_info_', {}).get('model_version', 'unknown')}+t{CONFIDENCE_THRESHOLD}"
 
 
 # Written by A's pipeline into the `model_version` column (contract v3). Read once at import;
@@ -42,4 +46,7 @@ def predict(title: str, description: str | None = None) -> tuple[str, float]:
     text = build_text(title, description)
     proba = model.predict_proba([text])[0]
     best = proba.argmax()
-    return str(model.classes_[best]), float(proba[best])
+    conf = float(proba[best])
+    if conf < CONFIDENCE_THRESHOLD:
+        return AUTRE, conf
+    return str(model.classes_[best]), conf
