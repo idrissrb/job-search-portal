@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   Theme: "neo-brutalist" style — off-white background, dark green
+   titles, lavender and yellow blocks, 2px black borders and a hard
+   black shadow offset to the bottom-right. Defined once, used everywhere
+   through Tailwind classes (bg-sun, text-forest, shadow-brutal, …).
+   ------------------------------------------------------------------ */
+@theme {
+  --color-paper: #f3f2ee;      /* page background */
+  --color-ink: #111111;        /* text, borders, shadows */
+  --color-forest: #0f5a3a;     /* titles, illustrations */
+  --color-forest-light: #dcebe2;
+  --color-lavender: #b9b5f4;
+  --color-sun: #f4e04d;
+  --color-muted: #5b5b57;      /* secondary text */
+
+  --font-display: 'Archivo Black', 'Arial Black', sans-serif;
+  --font-sans: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+
+  --radius-card: 0.9rem;
+
+  --shadow-brutal-sm: 3px 3px 0 0 var(--color-ink);
+  --shadow-brutal: 5px 5px 0 0 var(--color-ink);
+  --shadow-brutal-lg: 8px 8px 0 0 var(--color-ink);
+}
+
+html {
+  color-scheme: light; /* this design is light only */
+}
+
+body {
+  @apply bg-paper font-sans text-ink antialiased;
+}
+
+/* Keyboard focus always visible (accessibility) */
+:focus-visible {
+  outline: 3px solid var(--color-forest);
+  outline-offset: 3px;
+}
