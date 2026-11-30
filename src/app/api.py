@@ -173,8 +173,25 @@ def create_app(db_path: str | Path | None = None, dist_dir: str | Path | None = 
         return found
 
     @app.get("/api/filters", response_model=FilterOptions)
-    def filters(s: data.OfferStore = Depends(current_store)):
-        return data.filter_options(s)
+    def filters(
+        s: data.OfferStore = Depends(current_store),
+        q: str = Query("", max_length=200),
+        domain: list[str] = Query([]),
+        governorate: list[str] = Query([]),
+        contract: list[str] = Query([]),
+        source: list[str] = Query([]),
+        experience: list[str] = Query([]),
+        education: list[str] = Query([]),
+        work_mode: list[str] = Query([]),
+        posted_within_days: int | None = Query(None, ge=1, le=365),
+        salary_shown: bool = False,
+    ):
+        """Values of every filter with the number of offers each would give, for the current search (facets)."""
+        return data.filter_options(s, data.Filters(
+            q=q, domains=domain, governorates=governorate, contracts=contract, sources=source,
+            experiences=experience, education_levels=education, work_modes=work_mode,
+            posted_within_days=posted_within_days, salary_shown=salary_shown,
+        ))
 
     @app.get("/api/stats", response_model=Stats)
     def stats(s: data.OfferStore = Depends(current_store), days: int = Query(30, ge=7, le=180)):

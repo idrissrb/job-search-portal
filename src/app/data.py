@@ -239,22 +239,53 @@ def _count(values) -> list[dict]:
     return [{"value": v, "count": n} for v, n in Counter(v for v in values if v).most_common()]
 
 
-def filter_options(store: OfferStore) -> dict:
-    """Every value of every filter, with the number of visible offers (e.g. Sousse: 231)."""
-    offers = [o.data for o in store.offers]
-    domains = Counter(d for o in store.offers for d in o.domains())
-    return {
-        "domains": [{"value": c, "label": DISPLAY_NAMES[c], "count": domains.get(c, 0)} for c in CLASSES],
-        "governorates": _count(o["governorate"] for o in offers),
-        "contracts": _count(v for o in offers for v in split_values(o["contract_type"])),
-        "sources": [{"value": s, "label": SOURCE_NAMES.get(s, s), "count": n}
-                    for s, n in Counter(o["source"] for o in offers).most_common()],
-        "experiences": _count(o["experience"] for o in offers),
-        "education_levels": _count(o["education_level"] for o in offers),
-        "work_modes": _count(o["work_mode"] for o in offers),
-        "salary_shown": sum(1 for o in offers if o["salary"]),
-        "sorts": list(SORTS),
-    }
+# Filter groups counted as facets: (Filters attribute, values of one offer, key in the response)
+_FACETS = [
+    ("domains", lambda o: o.domains(), "domains"),
+    ("governorates", lambda o: {o.data["governorate"]}, "governorates"),
+    ("contracts", lambda o: set(split_values(o.data["contract_type"])), "contracts"),
+    ("sources", lambda o: {o.data["source"]}, "sources"),
+    ("experiences", lambda o: {o.data["experience"]}, "experiences"),
+    ("education_levels", lambda o: {o.data["education_level"]}, "education_levels"),
+    ("work_modes", lambda o: {o.data["work_mode"]}, "work_modes"),
+]
+
+
+def filter_options(store: OfferStore, f: Filters | None = None) -> dict:
+    """Every value of every filter, with the number of offers it would give (facets).
+
+    Each group is counted with all the OTHER active filters, not its own: ticking "CDI" must not set "CDD"
+    to 0, otherwise several contracts could not be ticked. Every value seen in the visible offers is listed,
+    in a fixed order (by total number of offers), with count 0 when the current search gives none.
+    """
+    from dataclasses import replace
+
+    f = f or Filters()
+    today = date.fromisoformat(store.meta["today"])
+    words = (db.normalize(f.q) or "").split()
+    out: dict = {"sorts": list(SORTS)}
+    for attr, values_of, key in _FACETS:
+        totals = Counter(v for o in store.offers for v in values_of(o) if v)
+        others = replace(f, **{attr: []})                      # every filter except this group
+        counts = Counter(v for o in store.offers if _matches(o, others, words, today)
+                         for v in values_of(o) if v)
+        if key == "domains":
+            order = CLASSES
+        else:
+            order = [v for v, _ in totals.most_common()]
+        out[key] = [{"value": v, "label": _label(key, v), "count": counts.get(v, 0)} for v in order]
+    no_salary_filter = replace(f, salary_shown=False)
+    out["salary_shown"] = sum(1 for o in store.offers
+                              if o.data["salary"] and _matches(o, no_salary_filter, words, today))
+    return out
+
+
+def _label(key: str, value: str) -> str | None:
+    if key == "domains":
+        return DISPLAY_NAMES.get(value)
+    if key == "sources":
+        return SOURCE_NAMES.get(value, value)
+    return None
 
 
 def stats(store: OfferStore, days: int = 30) -> dict:

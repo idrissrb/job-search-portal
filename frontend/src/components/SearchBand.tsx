@@ -22,13 +22,14 @@ export default function SearchBand({ options }: { options: FilterOptions | null 
     setText((current) => (current.trim() === (query.q ?? '') ? current : (query.q ?? '')))
   }, [query.q])
 
-  const cell = 'py-1 lg:px-5'
+  // small screens: search on one line, the 3 menus side by side below; sm: 2 x 2; lg: 4 in a row
+  const cell = 'sm:py-1 lg:px-5'
   return (
-    <div className="bg-ink pb-8 text-white">
-      <div className="mx-auto grid max-w-7xl gap-2 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:gap-0">
-        <div className={`${cell} lg:pl-0`}>
-          <label className="flex items-center gap-3 py-2">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full border border-white/25">
+    <div className="bg-ink pb-5 text-white sm:pb-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-3 gap-2 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:gap-0">
+        <div className={`${cell} col-span-3 sm:col-span-1 lg:pl-0`}>
+          <label className="flex items-center gap-3 rounded-full border border-white/20 px-3 py-1 sm:rounded-none sm:border-0 sm:px-0 sm:py-2">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full sm:size-10 sm:border sm:border-white/25">
               <Search size={18} aria-hidden />
             </span>
             <span className="sr-only">Rechercher un métier ou un mot-clé</span>
@@ -50,6 +51,7 @@ export default function SearchBand({ options }: { options: FilterOptions | null 
           <Dropdown
             icon={MapPin}
             label="Gouvernorat"
+            align="left"
             options={options?.governorates ?? []}
             selected={query.governorate ?? []}
             onToggle={(v) => toggle('governorate', v)}
@@ -60,6 +62,7 @@ export default function SearchBand({ options }: { options: FilterOptions | null 
           <Dropdown
             icon={Briefcase}
             label="Expérience"
+            align="center"
             options={options?.experiences ?? []}
             selected={query.experience ?? []}
             onToggle={(v) => toggle('experience', v)}
@@ -70,7 +73,8 @@ export default function SearchBand({ options }: { options: FilterOptions | null 
           <Dropdown
             icon={Layers}
             label="Domaine"
-            options={(options?.domains ?? []).filter((d) => d.count > 0)}
+            align="right"
+            options={options?.domains ?? []}
             selected={query.domain ?? []}
             onToggle={(v) => toggle('domain', v)}
             onClear={() => update({ domain: undefined })}

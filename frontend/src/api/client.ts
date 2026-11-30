@@ -60,6 +60,10 @@ export const api = {
   offers: (query: OfferQuery, signal?: AbortSignal) =>
     get<OfferPage>(`/api/offers?${toSearchParams(query)}`, signal),
   offer: (id: string, signal?: AbortSignal) => get<OfferDetail>(`/api/offers/${encodeURIComponent(id)}`, signal),
-  filters: (signal?: AbortSignal) => get<FilterOptions>('/api/filters', signal),
+  /** Values of every filter with their number of offers for the current search (sort and page ignored). */
+  filters: (query: OfferQuery = {}, signal?: AbortSignal) => {
+    const { sort: _sort, page: _page, page_size: _size, ...filters } = query
+    return get<FilterOptions>(`/api/filters?${toSearchParams(filters)}`, signal)
+  },
   stats: (days = 30, signal?: AbortSignal) => get<Stats>(`/api/stats?days=${days}`, signal),
 }

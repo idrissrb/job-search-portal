@@ -126,10 +126,23 @@ def test_filter_options_and_stats(store):
     options = data.filter_options(store)
     domains = {d["value"]: d["count"] for d in options["domains"]}
     assert len(domains) == 15 and domains["industrie_production"] == 1 and domains["finance_compta"] == 1
-    assert {"value": "SIVP", "count": 1} in options["contracts"]
+    assert {"value": "SIVP", "label": None, "count": 1} in options["contracts"]
     stats = data.stats(store, days=7)
     assert len(stats["per_day"]) == 7 and stats["per_day"][-1] == {"date": day(0), "count": 1}
     assert stats["with_secondary_domain"] == 1
+
+
+def test_filter_counts_follow_the_search(store):
+    """Facets: each group is counted with the other filters only, every value stays listed."""
+    contracts = lambda o: {c["value"]: c["count"] for c in o["contracts"]}  # noqa: E731
+    with_search = data.filter_options(store, data.Filters(q="comptable"))
+    assert contracts(with_search) == {"Stage": 0, "CDD": 1, "CDI": 0, "SIVP": 0}   # same values, new numbers
+    # ticking CDD does not set the other contracts to 0 (own group not applied)…
+    ticked = data.filter_options(store, data.Filters(contracts=["CDD"]))
+    assert contracts(ticked)["CDI"] == 1 and contracts(ticked)["Stage"] == 1
+    # …but it does filter the other groups
+    assert {s["value"]: s["count"] for s in ticked["sources"]} == {"keejob": 0, "tanitjobs": 1, "farojob": 0}
+    assert ticked["salary_shown"] == 0
 
 
 def test_reloads_when_the_db_changes(db_path, store):
@@ -159,6 +172,8 @@ def test_api_routes(client):
     detail = client.get("/api/offers/keejob:1").json()
     assert detail["secondary_domain"] == "industrie_production" and "description" in detail
     assert client.get("/api/filters").json()["salary_shown"] == 1
+    facets = client.get("/api/filters", params={"q": "python"}).json()
+    assert {s["value"]: s["count"] for s in facets["sources"]}["farojob"] == 1
     assert len(client.get("/api/stats", params={"days": 14}).json()["per_day"]) == 14
 
 

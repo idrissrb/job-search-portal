@@ -29,13 +29,21 @@ export default function OffersPage() {
   const [error, setError] = useState<string | null>(null)
   const resultsTop = useRef<HTMLElement>(null)
 
-  // once: the numbers of the promo card and the values of every filter
+  // once: the numbers of the promo card
   useEffect(() => {
     const controller = new AbortController()
     api.meta(controller.signal).then(setMeta).catch(() => {})
-    api.filters(controller.signal).then(setOptions).catch(() => {})
     return () => controller.abort()
   }, [])
+
+  // the filter values and their numbers follow the search (facets); sort and page do not change them
+  const filterKey = JSON.stringify({ ...query, sort: undefined, page: undefined })
+  useEffect(() => {
+    const controller = new AbortController()
+    api.filters(query, controller.signal).then(setOptions).catch(() => {})
+    return () => controller.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `filterKey` is the query without sort/page
+  }, [filterKey])
 
   // every time the URL (= the query) changes: load the matching offers; a newer query cancels the older one
   const key = JSON.stringify(query)
