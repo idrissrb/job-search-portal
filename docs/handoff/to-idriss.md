@@ -143,3 +143,9 @@ Never delete or renumber items.
      when the test data has no governorate) — harmless, FYI.
   → done 2026-11-30: reviewed, OK for me (PR #58). `predict_top2()` added and `mark_duplicates()` now calls your
   `db.recompute_duplicates` (see I13). EDA warning fixed.
+- [ ] **F19** 2026-11-30 — **Please add a deploy key** (needs repo admin = you; takes 30 s). Fares's home server will
+  `git clone` / `git pull` the repo to run the portal + scheduler (Docker). Read-only: the server can never push.
+  GitHub → `idrissrb/job-search-portal` → Settings → Deploy keys → **Add deploy key**: title `tandhim (read-only)`,
+  key below, **leave "Allow write access" unticked** → Add key.
+  `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKtms0KW2sOVQvSVQoX4NdOtfjss8qtm2H9Ntj+mCrVa tandhim: job-search-portal deploy key (read-only)`
+  (This is only the public half; the private key stays on the server.)
