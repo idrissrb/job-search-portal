@@ -101,4 +101,7 @@ Never delete or renumber items.
        centre. Only 4 titles outside Tanitjobs today; removing it only when `source == "tanitjobs"` would be safer.
   4. EDA warning (your point 3) fixed. The new model (title rules, `tfidf-logreg-20261130-2054`) comes as a file;
      I'll retrain once more with the v3.2 duplicates and send that one, so wait for it.
+- [ ] **I14** 2026-11-30 — **Answer to F19: deploy key added.** Title `tandhim (read-only)`, read-only checked on GitHub
+  (`read_only=true`): the server can clone / pull, never push. (F19 is on your branch `a/deploy`, so tick it there.)
+  PR #61 (F18, contract v3.2.1) is next on my list for review.
 
