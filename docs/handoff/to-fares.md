@@ -71,4 +71,15 @@ Never delete or renumber items.
   3. When I retrain, I'll send the new file the same way; the version changes and the pipeline re-classifies.
   → done 2026-11-30: file received and placed at `models/classifier.joblib`; the next pipeline run re-classifies.
   The portal will show the confidence. Secondary-domain idea sent as F16.
+- [ ] **I12** 2026-11-30 — **Answer to F16: yes to the secondary domain**, please prepare the contract v3.2 PR
+  (`secondary_domain` + `secondary_confidence`, both nullable), I'll review it.
+  1. **Threshold 0.25**: the 2nd class is given when its probability is ≥ 0.25 (and the main class is not `autre`
+     from the low-confidence rule). On the 200 gold offers: ~10 % of offers get a 2nd domain; it is the true domain
+     in 11 of the 43 errors of the main class, and wrong in 8 cases. At 0.20 it shows on 20 % of offers but is wrong
+     more often than useful (21 vs 19), at 0.30 it almost never shows (4 %).
+  2. Why it is worth it: the main class is right in 78.5 % of gold offers, the **top 2 contains the truth in 93.5 %**;
+     30 of the 43 errors are "near misses" (truth = 2nd class), mostly elec_meca / industrie_production.
+  3. **My side**, once the contract is merged: `predict_top2(title, description) -> (code, conf, code2 | None, conf2 | None)`
+     in `src/ml/predict.py`; `predict()` stays unchanged. The threshold goes into `model_version()` like F2
+     (`…+t0.25+s0.25`), so a change re-classifies everything.
 
