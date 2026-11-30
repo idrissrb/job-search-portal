@@ -61,3 +61,12 @@ Never delete or renumber items.
   → done 2026-11-29: `farojob.csv` sent too — **4 565 offers** (archive stopped there, agreed with Fares: all
   2021–2026 offers + part of 2019–2020), 0 empty title/description, 0 unknown category, 4 443 weak-labelled.
   Idriss now has the same 3 CSVs as Fares's PC: keejob 884 + tanitjobs 2 799 + farojob 4 565 = 8 248 offers.
+- [ ] **I11** 2026-11-30 — **Final model + confidence threshold** (#15, answers F2). FYI:
+  1. You received `models/classifier.joblib` (version `tfidf-logreg-20261129-2110`, 8 MB): put it exactly at
+     `models/classifier.joblib`. Trained on the 3 sites (8 045 offers) + the 200 hand-checked labels.
+     On the hand-checked offers (gold set): macro F1 **0.78**; the site categories alone get 0.58.
+  2. After `git pull`, `predict()` returns `("autre", confidence)` when confidence < **0.25** (~4–6 % of offers), and
+     `model_version()` now ends with the threshold: `tfidf-logreg-20261129-2110+t0.25`. So your next pipeline run
+     re-classifies every offer by itself, nothing to do. The confidence is the real one, so the portal can show it.
+  3. When I retrain, I'll send the new file the same way; the version changes and the pipeline re-classifies.
+
