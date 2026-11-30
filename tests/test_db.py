@@ -33,7 +33,7 @@ def get(conn, offer_id):
 def test_table_has_contract_columns(conn):
     cols = [r["name"] for r in conn.execute("PRAGMA table_info(offers)")]
     assert cols == db.COLUMNS
-    assert len(cols) == 22
+    assert len(cols) == 24  # contract v3.2: + secondary_domain, secondary_confidence
 
 
 def test_insert_new_offer(conn):
@@ -80,7 +80,9 @@ def test_ids_to_reclassify(conn):
 def test_normalize():
     assert db.normalize("  Développeur   PYTHON ") == "developpeur python"
     assert db.normalize("   ") is None
-    assert db.duplicate_key("Dev", None, "2026-11-28") is None
+    assert db.duplicate_key("Dev", None) is None
+    assert db.normalize_title("Chargé(e) de recouvrement (H/F) | Ariana") == "charge e de recouvrement"
+    assert db.normalize_title("HRBP H/F") == "hrbp" and db.normalize_title("Chef/Fille") == "chef fille"
 
 
 def test_cross_site_duplicates(conn):
@@ -93,9 +95,9 @@ def test_cross_site_duplicates(conn):
     db.upsert_offer(conn, make_offer(
         id="tanitjobs:9", source="tanitjobs", url="https://tanitjobs.com/9", company=None,
     ), now="2026-11-29T10:10:00")
-    # same title + company but another date -> not a duplicate
+    # same title + company but posted 58 days earlier -> not a duplicate (more than 30 days apart)
     db.upsert_offer(conn, make_offer(
-        id="tanitjobs:10", source="tanitjobs", url="https://tanitjobs.com/10", date_posted="2026-11-01",
+        id="tanitjobs:10", source="tanitjobs", url="https://tanitjobs.com/10", date_posted="2026-10-01",
     ), now="2026-11-29T10:10:00")
 
     assert db.recompute_duplicates(conn) == 1
@@ -115,3 +117,55 @@ def test_cross_site_duplicates(conn):
 def test_now_tunis_format():
     import re
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}", db.now_tunis())
+
+
+def test_duplicates_v32_tanitjobs_title_and_dates(conn):
+    """Contract v3.2: "(H/F) | City" ignored, dates up to 30 days apart, never the copy of a copy."""
+    db.upsert_offer(conn, make_offer(id="keejob:1", title="Chargé(e) de Recouvrement francophone",
+                                     company="FINOPTI TN", date_posted="2026-11-29"), now="2026-11-29T10:00:00")
+    db.upsert_offer(conn, make_offer(id="tanitjobs:2", source="tanitjobs", url="https://t.tn/2",
+                                     title="Chargé(e) de recouvrement francophone (H/F) | Ariana",
+                                     company="Finopti TN", date_posted="2026-11-05"), now="2026-11-29T11:00:00")
+    # 25 days after the copy but 49 days after the original: a new original, not the copy of a copy
+    db.upsert_offer(conn, make_offer(id="keejob:3", title="Chargé(e) de recouvrement francophone",
+                                     company="FINOPTI TN", date_posted="2026-12-30"), now="2026-11-29T12:00:00")
+    assert db.recompute_duplicates(conn) == 1
+    assert get(conn, "tanitjobs:2")["duplicate_of"] == "keejob:1"
+    assert get(conn, "keejob:3")["duplicate_of"] is None
+
+
+def test_secondary_prediction_and_migration(tmp_path):
+    import sqlite3
+    path = tmp_path / "old.db"
+    old = sqlite3.connect(path)  # a DB created before contract v3.2 (22 columns)
+    old.execute("CREATE TABLE offers (id TEXT PRIMARY KEY, source TEXT, url TEXT, title TEXT, company TEXT, "
+                "location TEXT, governorate TEXT, contract_type TEXT, work_mode TEXT, experience TEXT, "
+                "education_level TEXT, salary TEXT, site_category TEXT, description TEXT, date_posted TEXT, "
+                "date_expires TEXT, scraped_at TEXT, last_seen_at TEXT, duplicate_of TEXT, "
+                "predicted_domain TEXT, confidence REAL, model_version TEXT)")
+    old.commit()
+    old.close()
+    conn = db.connect(path)  # migrated: the 2 new columns are added
+    assert [r["name"] for r in conn.execute("PRAGMA table_info(offers)")] == db.COLUMNS
+    db.upsert_offer(conn, make_offer())
+    db.set_prediction(conn, "keejob:101", "elec_meca", 0.48, "v1", "industrie_production", 0.31)
+    row = get(conn, "keejob:101")
+    assert (row["secondary_domain"], row["secondary_confidence"]) == ("industrie_production", 0.31)
+    db.set_prediction(conn, "keejob:101", "rh", 0.9, "v2")  # sure: no secondary domain
+    assert get(conn, "keejob:101")["secondary_domain"] is None
+    conn.close()
+
+
+def test_duplicates_same_ad_for_two_cities_are_two_jobs(conn):
+    # scraped first, unknown governorate: must not gather the ads of two different cities
+    db.upsert_offer(conn, make_offer(id="keejob:3", title="Adjoint chef de centre", governorate=None),
+                    now="2026-11-29T09:00:00")
+    db.upsert_offer(conn, make_offer(id="tanitjobs:1", source="tanitjobs", url="https://t.tn/1",
+                                     title="Adjoint chef de centre (H/F) | Gabès", governorate="Gabès"),
+                    now="2026-11-29T10:00:00")
+    db.upsert_offer(conn, make_offer(id="tanitjobs:2", source="tanitjobs", url="https://t.tn/2",
+                                     title="Adjoint chef de centre (H/F) | Radès", governorate="Ben Arous"),
+                    now="2026-11-29T11:00:00")
+    assert db.recompute_duplicates(conn) == 1
+    assert get(conn, "tanitjobs:1")["duplicate_of"] == "keejob:3"  # the original now "is" in Gabès
+    assert get(conn, "tanitjobs:2")["duplicate_of"] is None        # Radès: another job

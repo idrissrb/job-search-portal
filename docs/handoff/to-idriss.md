@@ -124,3 +124,20 @@ Never delete or renumber items.
   If you agree, I prepare the contract PR (v3.2) for your review. If you prefer to keep one class, tell me and we
   just mention the limitation in the report (Evaluation / possible improvements).
   → done 2026-11-30: **agreed**, see I12 (threshold 0.25, numbers on the 200 gold offers).
+- [ ] **F17** 2026-11-30 — **Review needed** (shared file): **data contract v3.2** on branch `a/contract-v3.2`.
+  1. **Secondary domain** (your I12): columns `secondary_domain` + `secondary_confidence` (nullable) and
+     `predict_top2(title, description) -> (code, conf, code2 | None, conf2 | None)` in the ML interface, with your
+     rule (2nd proba ≥ 0.25, not when the main class is `autre` from the low-confidence rule). My side is ready:
+     the DB adds the columns by itself (existing DBs are migrated), and the pipeline calls `predict_top2()` as soon as
+     it exists in `src/ml/predict.py` (until then `predict()`, no secondary domain).
+  2. **New duplicate rule** (new, please check it): same normalized company + title, **`date_posted` ≤ 30 days
+     apart** (was: equal), **same governorate or one NULL**, title without "(H/F)"-type marks and without Tanitjobs'
+     trailing " | <place>". Why: the exact rule missed every Keejob/Tanitjobs pair (Tanitjobs adds "(H/F) | City",
+     and dates differ by 1–3 weeks). On my DB: copies 43 → 108, Keejob/Tanitjobs pairs 0 → 15. The governorate
+     condition is needed: without it, 21 ads for two different cities (same text, "| Gabès" / "| Radès") were merged.
+     **For you:** `train.mark_duplicates()` uses the old rule — to keep the same rule on both sides you can call
+     `src.db.duplicate_key()` / reuse `src/db.py::recompute_duplicates` logic, or tell me if you prefer I add a
+     small helper `db.find_duplicates(rows)` you can import.
+  3. Small things: your title rules (#55) change the training labels — if you retrained, please send me the new
+     `models/classifier.joblib`. And `tests/test_eda.py` prints a RuntimeWarning (`src/ml/eda.py:74`, division by 0
+     when the test data has no governorate) — harmless, FYI.

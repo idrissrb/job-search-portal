@@ -31,6 +31,8 @@ column, or changing the meaning or format of a value, is expensive — avoid it.
 | `predicted_domain` | TEXT | B (via `predict`) | a class **code**, see "Target classes" |
 | `confidence` | REAL | B (via `predict`) | 0–1 |
 | `model_version` | TEXT | B (via `MODEL_VERSION`) | which model produced `predicted_domain`; `none` while no model exists |
+| `secondary_domain` | TEXT | B (via `predict_top2`) | 2nd most likely class **code**, only when B's model is unsure between two domains; nullable (v3.2) |
+| `secondary_confidence` | REAL | B (via `predict_top2`) | 0–1, NULL when `secondary_domain` is NULL (v3.2) |
 
 **Formats.** DATE = `YYYY-MM-DD`. DATETIME = `YYYY-MM-DDTHH:MM:SS`, Tunis local time (`Africa/Tunis`),
 no time-zone suffix.
@@ -62,10 +64,14 @@ is at most one day old.
 
 ### Cross-site duplicates
 The same offer can be published on several sites, with a different `id` on each. **Every offer is kept.**
-- Two offers are duplicates when their normalized `title` + `company` + `date_posted` are equal
-  (lowercase, accents and extra spaces removed). If `company` or `date_posted` is NULL, the offer is never
-  treated as a duplicate.
-- The offer scraped first is the original (`duplicate_of` NULL); the others get `duplicate_of = <original id>`.
+- Two offers are duplicates when they have the same normalized `company`, the same normalized `title`, their
+  `date_posted` are **at most 30 days apart** (the same offer is often posted on two sites 1–3 weeks apart), and
+  the **same `governorate`** (or one of them NULL): the same ad for two cities is two different jobs.
+  Normalized = lowercase, accents removed, punctuation and extra spaces removed; for the title, also without the
+  gender mark ("(H/F)", "H/F", "F/H", "(H/F/X)") and without a trailing " | <place>" (Tanitjobs adds the city).
+  If `company` or `date_posted` is NULL, the offer is never treated as a duplicate.
+- The offer scraped first is the original (`duplicate_of` NULL); a later offer is a copy of the first
+  **original** matching it (an offer is never the copy of a copy).
 - The portal shows only originals (and may link to the copies: "also on Keejob").
 - If the rule changes, A recomputes `duplicate_of` for the whole table — no data is lost.
 
@@ -146,11 +152,19 @@ DISPLAY_NAMES: dict[str, str]   # code -> display name
 MODEL_VERSION: str  # e.g. "tfidf-logreg-v1"; "none" while no model is saved
 
 def predict(title: str, description: str | None) -> tuple[str, float]: ...
+
+def predict_top2(title: str, description: str | None) -> tuple[str, float, str | None, float | None]: ...
 ```
 - Returns a class **code** and a confidence in 0–1. Without a model: `("autre", 0.0)`.
 - B owns the low-confidence rule: below a threshold chosen by B, `predict()` returns `autre`.
   The portal displays whatever `predict()` returns, via `DISPLAY_NAMES`.
 - New optional parameters may be added later (e.g. `site_category=None`) without breaking callers.
+- `predict_top2` (v3.2) returns the same main class and confidence as `predict()`, plus a **secondary** class and
+  its probability when B's rule says the model is unsure between two domains (threshold chosen by B on the
+  hand-checked offers: 2nd probability ≥ 0.25, and main class not `autre` from the low-confidence rule);
+  otherwise `(None, None)`. The threshold is part of `MODEL_VERSION`, so changing it re-classifies every offer.
+  A's pipeline stores both in `predicted_domain`/`confidence` and `secondary_domain`/`secondary_confidence`;
+  the portal shows the secondary domain as a second badge and its domain filter also matches it.
 
 ## Changelog
 - 2026-11-29 — v1 created.
@@ -171,3 +185,9 @@ def predict(title: str, description: str | None) -> tuple[str, float]: ...
   buckets goes to the bucket of its lower bound (Tanitjobs "1 à 3 ans" → `1-2 ans`, was NULL). Scale unchanged.
   Re-scraping: quick runs (detail page only for new offers, list fields for the others) + a full run at least
   once a day.
+- 2026-11-30 — v3.2 (proposed by Fares, agreed in principle by Idriss in I12; review in the PR): new nullable
+  columns `secondary_domain` + `secondary_confidence` and `predict_top2()` in the ML interface (top 2 contains the
+  true class in 93.5 % of hand-checked offers); duplicate rule: title without "(H/F)" and " | <place>", punctuation
+  removed, `date_posted` at most 30 days apart instead of equal, same governorate (or NULL). On the DB of
+  2026-11-30: 43 → 108 copies, 0 → 15 Keejob/Tanitjobs pairs; without the governorate condition 21 ads for two
+  different cities would have been merged.
