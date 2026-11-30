@@ -84,7 +84,7 @@ def prepare(df: pd.DataFrame, manual_labels: Path | None = MANUAL_LABELS) -> pd.
     df = df[~mark_duplicates(df)]
     n_dedup = len(df)
 
-    df["label"] = [weak_label(s, c) for s, c in zip(df["source"], df["site_category"])]
+    df["label"] = [weak_label(s, c, t) for s, c, t in zip(df["source"], df["site_category"], df["title"])]
     df["label_origin"] = np.where(df["label"].notna(), "weak", None)
     if manual_labels is not None and Path(manual_labels).exists():
         manual = pd.read_csv(manual_labels, dtype=str).dropna(subset=["label"]).set_index("id")["label"]

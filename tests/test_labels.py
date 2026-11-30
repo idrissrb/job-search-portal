@@ -74,3 +74,13 @@ def test_tanitjobs_sample_has_no_unknown_category():
     from src.ml.labels import unknown_categories
     df = pd.read_csv("data/sample/tanitjobs_sample.csv")
     assert not unknown_categories("tanitjobs", df["site_category"])
+
+
+def test_title_rules_override_mixed_site_categories():
+    from src.ml.labels import title_rule
+    assert weak_label("keejob", "Maintenance / Qualité", "Technicien en maintenance mécanique") == "elec_meca"
+    assert weak_label("keejob", "Maintenance / Qualité", "Responsable qualité") == "industrie_production"
+    assert weak_label("keejob", "Informatique / Multimédia", "Infographiste confirmé") == "marketing_comm"
+    assert weak_label("keejob", None, "Mécanicien poids lourds") == "elec_meca"   # labels an unlabelled offer
+    assert title_rule("Technicien maintenance informatique") is None             # IT maintenance stays IT
+    assert title_rule("Développeur Java") is None and title_rule(None) is None
