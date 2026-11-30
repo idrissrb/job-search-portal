@@ -42,9 +42,13 @@ fi
 
 # ---------------------------------------------------------------- code updates
 git fetch -q origin main 2>>"$LOG" || { log "update: git fetch failed"; exit 0; }
-[ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] && { rm -f data/logs/.update-pending; exit 0; }
-
 target=$(git rev-parse --short origin/main)
+# up to date = the code is at origin/main AND the running image was built from it (a manual `git pull`, e.g. for
+# deploy/serve.json, must not stop the image from being rebuilt with the new code)
+built=$(cat data/logs/.image-commit 2>/dev/null)
+if [ "$(git rev-parse --short HEAD)" = "$target" ] && [ "$built" = "$target" ]; then
+  rm -f data/logs/.update-pending; exit 0
+fi
 # a commit that already failed (build or health) is not retried every night; a newer commit is
 [ "$(cat data/logs/.update-failed 2>/dev/null)" = "$target" ] && exit 0
 if [ "${1:-}" != "--update-now" ] && [ "$hour" != "05" ] && [ "$hour" != "06" ]; then
@@ -59,7 +63,7 @@ if ! flock -n data/pipeline.lock true 2>/dev/null; then
 fi
 
 previous=$(git rev-parse --short HEAD)
-log "update: $previous -> $target"
+log "update: $previous -> $target (image built from ${built:-unknown})"
 git merge -q --ff-only origin/main 2>>"$LOG" || { log "update: cannot fast-forward (local changes?), skipped"; exit 0; }
 docker image tag jobsearch:local jobsearch:previous 2>/dev/null
 if ! $COMPOSE build >>"$LOG" 2>&1; then
@@ -72,7 +76,7 @@ $COMPOSE up -d >>"$LOG" 2>&1
 for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
   sleep 10
   status=$(docker inspect --format '{{.State.Health.Status}}' jobsearch-portal-1 2>/dev/null)
-  [ "$status" = "healthy" ] && { rm -f data/logs/.update-pending; log "update: $target online, portal healthy"; exit 0; }
+  [ "$status" = "healthy" ] && { rm -f data/logs/.update-pending; echo "$target" > data/logs/.image-commit; log "update: $target online, portal healthy"; exit 0; }
 done
 log "update: portal NOT healthy after the update -> rolling back to $previous"
 git reset -q --hard "$previous"

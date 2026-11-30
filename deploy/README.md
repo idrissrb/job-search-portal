@@ -4,7 +4,8 @@ Le portail (API FastAPI + site React compilé) et le scheduler tournent dans Doc
 **`jobsearch`**. Le site est servi par un conteneur Tailscale « sidecar » qui apparaît dans le tailnet comme une
 machine nommée `jobsearch` :
 
-> **https://jobsearch.tail09ac93.ts.net** (privé : appareils du tailnet seulement)
+> **https://jobsearch.tail09ac93.ts.net** — **public** depuis le 2026-11-30 (Tailscale Funnel : ouvert à tout
+> Internet, sans exposer l'adresse IP de la maison ni ouvrir de port sur la box)
 
 ```
 projet compose « jobsearch »
@@ -93,13 +94,16 @@ docker compose -f deploy/compose.yaml stop
 docker compose -f deploy/compose.yaml up -d
 ```
 
-## Démo publique (Funnel) — seulement le jour de la soutenance
+## Accès public (Funnel)
 
-Le portail republie le contenu de Keejob, Tanitjobs et Farojob : on le garde **privé** au quotidien.
-Pour qu'un appareil hors du tailnet l'ouvre le jour de la démo :
+Décision de Fares (2026-11-30) : le portail est **public**. Seule la machine `jobsearch` est publique ; tandhim,
+messenger et camera restent « tailnet only » (leur `tailscale serve` n'est pas touché). Pour le remettre en privé :
+`AllowFunnel` à `false` dans `deploy/serve.json` (via git), puis l'étape 2 ci-dessous.
+
+Mise en place :
 
 1. Console Tailscale → *Access controls* : autoriser Funnel pour la machine `jobsearch`
    (`"nodeAttrs": [{"target": ["autogroup:member"], "attr": ["funnel"]}]` ou plus restreint).
 2. Activer : dans `deploy/serve.json`, `"AllowFunnel": { "${TS_CERT_DOMAIN}:443": true }`, puis
-   `docker compose -f deploy/compose.yaml up -d --force-recreate ts`.
-3. **Après la démo**, remettre `false` et recréer `ts` de la même façon.
+   `docker compose -f deploy/compose.yaml up -d --force-recreate ts portal` (le portail partage le réseau de `ts`).
+3. Vérifier depuis l'extérieur (ex. téléphone en 4G sans Tailscale) que `https://jobsearch.tail09ac93.ts.net` s'ouvre.
