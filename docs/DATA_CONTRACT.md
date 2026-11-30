@@ -67,8 +67,10 @@ The same offer can be published on several sites, with a different `id` on each.
 - Two offers are duplicates when they have the same normalized `company`, the same normalized `title`, their
   `date_posted` are **at most 30 days apart** (the same offer is often posted on two sites 1–3 weeks apart), and
   the **same `governorate`** (or one of them NULL): the same ad for two cities is two different jobs.
-  Normalized = lowercase, accents removed, punctuation and extra spaces removed; for the title, also without the
-  gender mark ("(H/F)", "H/F", "F/H", "(H/F/X)") and without a trailing " | <place>" (Tanitjobs adds the city).
+  Normalized = lowercase, accents removed, punctuation and extra spaces removed (except `+` and `#`: "C++" ≠ "C#");
+  for the title, also without the gender mark ("(H/F)", "H/F", "F/H", "(H/F/X)") and, **for Tanitjobs only**
+  (or an unknown source), without the trailing " | <place>" it adds (on other sites the part after " | " can be
+  a language, e.g. Keejob "Backoffice Specialist | ITALIANO B2").
   If `company` or `date_posted` is NULL, the offer is never treated as a duplicate.
 - The offer scraped first is the original (`duplicate_of` NULL); a later offer is a copy of the first
   **original** matching it (an offer is never the copy of a copy).
@@ -191,3 +193,5 @@ def predict_top2(title: str, description: str | None) -> tuple[str, float, str |
   removed, `date_posted` at most 30 days apart instead of equal, same governorate (or NULL). On the DB of
   2026-11-30: 43 → 108 copies, 0 → 15 Keejob/Tanitjobs pairs; without the governorate condition 21 ads for two
   different cities would have been merged.
+- 2026-11-30 — v3.2.1 (edge cases found by Idriss in I13, agreed in the PR): duplicate rule keeps `+` and `#`, and
+  removes the trailing " | <place>" from Tanitjobs titles only.
