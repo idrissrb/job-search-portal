@@ -8,6 +8,11 @@ checked sample. Here the 200 hand-checked offers (data/processed/labels_checked.
 each model is trained on all the other offers (weak labels only) and scored against the hand labels.
 Also reports how good the weak labels themselves are on the same offers (the "site category" baseline).
 Writes reports/gold_eval.json and reports/gold_eval.csv.
+
+    python -m src.ml.evaluate --analyse       # error analysis of logreg (confusion matrices, errors, top words)
+
+writes reports/figures/confusion_test.png (weak-label test set, same split as src.ml.train),
+reports/figures/confusion_gold.png, reports/top_confusions.csv, reports/gold_errors.csv, reports/top_terms.csv.
 """
 from __future__ import annotations
 
@@ -80,11 +85,111 @@ def run(model_names: list[str] | None = None, checked_path: Path = CHECKED, data
     return {"results": results, "best": best}
 
 
+# ------------------------------------------------------------------------------------------------
+# Error analysis
+# ------------------------------------------------------------------------------------------------
+def plot_confusion(y_true, y_pred, labels: list[str], title: str, path: Path) -> None:
+    """Row-normalised confusion matrix (each row = 100 % of the offers of that true class)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from sklearn.metrics import confusion_matrix
+
+    cm = confusion_matrix(y_true, y_pred, labels=labels, normalize="true")
+    names = [DISPLAY_NAMES.get(c, c) for c in labels]
+    fig, ax = plt.subplots(figsize=(11, 9))
+    im = ax.imshow(cm, cmap="Blues", vmin=0, vmax=1)
+    ax.set_xticks(range(len(labels)), names, rotation=45, ha="right", fontsize=8)
+    ax.set_yticks(range(len(labels)), names, fontsize=8)
+    for i in range(len(labels)):
+        for j in range(len(labels)):
+            if cm[i, j] >= 0.01:
+                ax.text(j, i, f"{cm[i, j]:.0%}", ha="center", va="center", fontsize=7,
+                        color="white" if cm[i, j] > 0.5 else "black")
+    ax.set_xlabel("Predicted domain")
+    ax.set_ylabel("True domain")
+    ax.set_title(title)
+    fig.colorbar(im, ax=ax, fraction=0.04)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def top_confusions(y_true, y_pred, n: int = 10) -> pd.DataFrame:
+    df = pd.DataFrame({"true": list(y_true), "pred": list(y_pred)})
+    err = df[df["true"] != df["pred"]].value_counts().rename("count").reset_index()
+    per_class = df["true"].value_counts()
+    err["share_of_true_class"] = (err["count"] / err["true"].map(per_class)).round(3)
+    return err.head(n)
+
+
+def top_terms(model, n: int = 12) -> pd.DataFrame:
+    """Words with the largest LogReg weight for each class: what the model learned."""
+    vec, clf = model.named_steps["tfidf"], model.named_steps["clf"]
+    vocab = vec.get_feature_names_out()
+    rows = [{"class": c, "top_terms": ", ".join(vocab[i] for i in clf.coef_[k].argsort()[::-1][:n])}
+            for k, c in enumerate(clf.classes_)]
+    return pd.DataFrame(rows)
+
+
+def analyse(model_name: str = "logreg", checked_path: Path = CHECKED, data: str | None = None,
+            reports_dir: Path = REPORTS, test_size: float = 0.2) -> dict:
+    from sklearn.model_selection import train_test_split
+
+    from src.ml.train import RANDOM_STATE
+
+    reports_dir = Path(reports_dir)
+    figures = reports_dir / "figures"
+    df = load_offers(data)
+
+    # 1) weak-label test set, same split as src.ml.train (manual labels included, like the final model)
+    full = prepare(df)
+    X_tr, X_te, y_tr, y_te = train_test_split(full["text"], full["label"], test_size=test_size,
+                                              stratify=full["label"], random_state=RANDOM_STATE)
+    model = make_models()[model_name].fit(X_tr, y_tr)
+    pred_te = model.predict(X_te)
+    labels = list(model.classes_)
+    plot_confusion(y_te, pred_te, labels, f"{model_name}: test set ({len(y_te)} offers, site labels)",
+                   figures / "confusion_test.png")
+    conf_test = top_confusions(y_te, pred_te)
+
+    # 2) gold set: model trained without the checked offers
+    train, gold = gold_split(df, checked_path)
+    gmodel = make_models()[model_name].fit(train["text"], train["label"])
+    proba = gmodel.predict_proba(gold["text"])
+    gold["pred"] = gmodel.classes_[proba.argmax(1)]
+    gold["confidence"] = proba.max(1).round(3)
+    plot_confusion(gold["label"], gold["pred"], labels, f"{model_name}: hand-checked offers ({len(gold)})",
+                   figures / "confusion_gold.png")
+    errors = gold[gold["label"] != gold["pred"]][
+        ["id", "title", "label", "pred", "confidence", "weak_label", "site_category"]].sort_values("label")
+    # an "error" where the model agrees with the site label = the site label was wrong, the model learnt it
+    errors["model_followed_site_label"] = errors["pred"] == errors["weak_label"]
+
+    terms = top_terms(gmodel)
+    conf_test.to_csv(reports_dir / "top_confusions.csv", index=False)
+    errors.to_csv(reports_dir / "gold_errors.csv", index=False)
+    terms.to_csv(reports_dir / "top_terms.csv", index=False)
+
+    print("\nTop confusions on the test set (true → predicted):")
+    print(conf_test.to_string(index=False))
+    print(f"\nGold errors: {len(errors)} / {len(gold)} — model followed the (wrong) site label in "
+          f"{int(errors['model_followed_site_label'].sum())}; low confidence (< 0.4) in "
+          f"{int((errors['confidence'] < 0.4).sum())}")
+    print(f"Figures in {figures}")
+    return {"top_confusions": conf_test, "errors": errors, "top_terms": terms}
+
+
 if __name__ == "__main__":
     import argparse
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", help="comma-separated, e.g. logreg,nb")
     ap.add_argument("--data", help="glob of CSVs (default: data/raw, then data/sample)")
+    ap.add_argument("--analyse", action="store_true", help="error analysis of logreg instead of the comparison")
     a = ap.parse_args()
-    run(a.models.split(",") if a.models else None, data=a.data)
+    if a.analyse:
+        analyse(data=a.data)
+    else:
+        run(a.models.split(",") if a.models else None, data=a.data)

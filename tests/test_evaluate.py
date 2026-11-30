@@ -23,3 +23,15 @@ def test_gold_offers_are_never_in_train_and_report_is_written(tmp_path):
     assert out["best"] == "logreg" and "site_category" in out["results"]
     saved = json.loads((tmp_path / "reports" / "gold_eval.json").read_text())
     assert saved["n_gold"] == 29
+
+
+def test_error_analysis_helpers(tmp_path):
+    from src.ml.evaluate import plot_confusion, top_confusions
+
+    y = ["rh", "rh", "elec_meca", "elec_meca", "industrie_production"]
+    p = ["rh", "elec_meca", "industrie_production", "industrie_production", "industrie_production"]
+    top = top_confusions(y, p)
+    assert top.iloc[0].tolist()[:3] == ["elec_meca", "industrie_production", 2]
+    assert top.iloc[0]["share_of_true_class"] == 1.0
+    plot_confusion(y, p, ["rh", "elec_meca", "industrie_production"], "t", tmp_path / "f" / "cm.png")
+    assert (tmp_path / "f" / "cm.png").stat().st_size > 0
