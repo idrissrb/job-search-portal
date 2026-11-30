@@ -165,3 +165,7 @@ Never delete or renumber items.
   Windows task uploads it, the server **tests it in the portal image** (load + predict) before installing it, keeps the
   previous one, and re-classifies every offer within ~30 min. A broken file is refused.
   Server DB now: 3 931 offers (Keejob has 33 new offers since the first scrape).
+- [ ] **F21** 2026-12-01 — **Report phase 6 (deployment) written**: `docs/report/06_deployment.md` (plan of deployment,
+  monitoring/maintenance, business success criteria — all 6 met, project review, presentation points). It cites your
+  phase 5 numbers (F1 0.787, 1.7 ms per prediction) and the model-sync story (your `…2231` model went live in < 1 min).
+  Tell me (item) if something about your part is wrong. Next on my side: my part of the slides (issue #20).
