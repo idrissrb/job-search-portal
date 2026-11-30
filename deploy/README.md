@@ -1,0 +1,87 @@
+# Déploiement sur le serveur maison (`tandhim`)
+
+Le portail (API FastAPI + site React compilé) et le scheduler tournent dans Docker, dans un projet Compose à part,
+**`jobsearch`**. Le site est servi par un conteneur Tailscale « sidecar » qui apparaît dans le tailnet comme une
+machine nommée `jobsearch` :
+
+> **https://jobsearch.tail09ac93.ts.net** (privé : appareils du tailnet seulement)
+
+```
+projet compose « jobsearch »
+ ├─ ts         tailscale/tailscale : nœud « jobsearch », HTTPS → portal (127.0.0.1:8000)
+ ├─ portal     uvicorn src.app.api:app      (réseau partagé avec ts : joignable seulement via Tailscale)
+ └─ scheduler  python -m src.scheduler --quick-runs --run-now
+               run complet 03:00, runs rapides 09:00 / 15:00 / 21:00 (heure de Tunis)
+ ~/jobsearch/data    base SQLite, CSV bruts, logs (hors image, conservés entre les mises à jour)
+ ~/jobsearch/models  classifier.joblib (envoyé par Idriss, jamais dans git)
+```
+
+## Cohabitation avec les autres projets du serveur
+
+Le serveur fait aussi tourner **tandhim**, **messenger** (Matrix) et **camera**. Règles suivies :
+
+- **Aucun port publié** sur le serveur : 443, 8443, 8445, 8448 (déjà utilisés par `tailscale serve` du serveur)
+  restent intacts. Le portail passe par l'identité Tailscale du sidecar, pas par celle de `tandhim`.
+- **Le `tailscale serve` du serveur n'est jamais modifié.**
+- **Limites** : mémoire (ts 96 Mo, portal 350 Mo, scheduler 700 Mo), CPU 0,5 maximum, `cpu_shares: 256` (priorité basse,
+  comme la caméra), logs Docker plafonnés.
+- **Commandes** : toujours depuis `~/jobsearch`, avec `-f deploy/compose.yaml` ; elles ne touchent que le projet
+  `jobsearch`. Jamais de `docker system prune`, ni de commande Compose dans un autre dossier.
+
+## Installation (une seule fois)
+
+1. **Clé de déploiement GitHub** (lecture seule) : `~/.ssh/github_jobsearch`, alias `github-jobsearch` dans
+   `~/.ssh/config` (le bloc `github.com` de Tandhim n'est pas modifié). Idriss l'ajoute au repo (handoff F19).
+2. **Code** :
+   ```bash
+   git clone git@github-jobsearch:idrissrb/job-search-portal.git ~/jobsearch
+   ```
+3. **Données de départ** (depuis le PC de Fares, pour ne pas attendre ~2 h de scraping) : copier `data/jobs.db`,
+   `data/raw/*.csv` et `models/classifier.joblib` dans `~/jobsearch/data/` et `~/jobsearch/models/`.
+4. **Clé Tailscale** : console d'administration Tailscale → *Settings → Keys → Generate auth key* (ni réutilisable,
+   ni éphémère). Puis :
+   ```bash
+   cp deploy/.env.example deploy/.env && nano deploy/.env    # TS_AUTHKEY=tskey-auth-…
+   chmod 600 deploy/.env
+   ```
+   Après le premier démarrage, dans la console : machine `jobsearch` → **Disable key expiry** (sinon il faudrait
+   la ré-authentifier tous les ~6 mois).
+5. **Démarrer** :
+   ```bash
+   cd ~/jobsearch && docker compose -f deploy/compose.yaml up -d --build
+   ```
+
+## Utilisation
+
+```bash
+cd ~/jobsearch
+docker compose -f deploy/compose.yaml ps                 # état
+docker compose -f deploy/compose.yaml logs -f portal     # journaux (aussi : scheduler, ts)
+tail -f data/logs/pipeline.log data/logs/scheduler.log   # runs du pipeline
+docker stats --no-stream                                 # mémoire / CPU de tous les conteneurs
+```
+
+**Mettre à jour** (après un merge sur `main`) :
+```bash
+cd ~/jobsearch && git pull && docker compose -f deploy/compose.yaml up -d --build
+```
+
+**Nouveau modèle d'Idriss** : copier le fichier dans `~/jobsearch/models/classifier.joblib`. Rien à redémarrer : le
+prochain run du scheduler voit la nouvelle version et reclasse toutes les offres.
+
+**Arrêter / relancer** (seulement ce projet) :
+```bash
+docker compose -f deploy/compose.yaml stop
+docker compose -f deploy/compose.yaml up -d
+```
+
+## Démo publique (Funnel) — seulement le jour de la soutenance
+
+Le portail republie le contenu de Keejob, Tanitjobs et Farojob : on le garde **privé** au quotidien.
+Pour qu'un appareil hors du tailnet l'ouvre le jour de la démo :
+
+1. Console Tailscale → *Access controls* : autoriser Funnel pour la machine `jobsearch`
+   (`"nodeAttrs": [{"target": ["autogroup:member"], "attr": ["funnel"]}]` ou plus restreint).
+2. Activer : dans `deploy/serve.json`, `"AllowFunnel": { "${TS_CERT_DOMAIN}:443": true }`, puis
+   `docker compose -f deploy/compose.yaml up -d --force-recreate ts`.
+3. **Après la démo**, remettre `false` et recréer `ts` de la même façon.

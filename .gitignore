@@ -15,3 +15,5 @@ data/*.lock
 data/logs/
 models/*.joblib
 !models/.gitkeep
+# deployment secrets (Tailscale auth key)
+deploy/.env
