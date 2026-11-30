@@ -18,8 +18,8 @@ Tailscale `ts`, `portal`, `scheduler`), aucun port publié, limites mémoire/CPU
   8 conteneurs de tandhim/messenger/camera intacts, `tailscale serve` du serveur inchangé, +150 Mo de RAM.
 
 Suite possible :
-1. **Partie de Fares dans le rapport** : phase 6 (déploiement) + relire les parties « collecte » (`docs/report/`) ;
-   `docs/report/insights.md` contient les constats prêts à citer (le déploiement = points 34 à 41 + cet incident).
+1. **Rapport** : phase 6 écrite (`docs/report/06_deployment.md`, 2026-12-01) ; reste la présentation (issue #20 :
+   slides de la partie de Fares, points ⭐ de `insights.md` et de la phase 6) et la répétition de la démo avec Idriss.
 2. Le jour de la soutenance : activer Funnel (`deploy/README.md`, « Démo publique »), puis le couper.
 3. Idriss réentraîne parfois : rien à faire, la synchronisation du modèle est automatique.
 
