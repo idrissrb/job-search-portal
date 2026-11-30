@@ -7,11 +7,13 @@ import ActiveFilters from '../components/ActiveFilters'
 import FiltersPanel from '../components/FiltersPanel'
 import MobileFilters from '../components/MobileFilters'
 import OfferCard from '../components/OfferCard'
+import OfferDrawer from '../components/OfferDrawer'
 import OfferCardSkeleton from '../components/OfferCardSkeleton'
 import Pagination from '../components/Pagination'
 import SearchBand from '../components/SearchBand'
 import { numberFormat } from '../format'
 import { countFilters, effectiveSort, useOfferQuery } from '../hooks/useOfferQuery'
+import { useOpenOffer } from '../hooks/useOpenOffer'
 
 const SORT_LABELS: Record<SortOrder, string> = {
   relevance: 'Pertinence',
@@ -22,6 +24,7 @@ const SORT_LABELS: Record<SortOrder, string> = {
 /** The Offers page: search band, filters (left), results grid with sort and pages. */
 export default function OffersPage() {
   const { query, update, clear } = useOfferQuery()
+  const { openId, open, close } = useOpenOffer()
   const [meta, setMeta] = useState<Meta | null>(null)
   const [options, setOptions] = useState<FilterOptions | null>(null)
   const [result, setResult] = useState<OfferPage | null>(null)
@@ -140,7 +143,7 @@ export default function OffersPage() {
               {!result
                 ? Array.from({ length: 9 }, (_, i) => <OfferCardSkeleton key={i} />)
                 : result.items.map((offer) => (
-                    <OfferCard key={offer.id} offer={offer} onDetails={(o) => window.open(o.url, '_blank', 'noopener')} />
+                    <OfferCard key={offer.id} offer={offer} onDetails={(o) => open(o.id)} />
                   ))}
             </div>
           )}
@@ -148,6 +151,10 @@ export default function OffersPage() {
           {result && !error && <Pagination page={result.page} pages={result.pages} onPage={goToPage} />}
         </section>
       </div>
+
+      {openId && (
+        <OfferDrawer key={openId} id={openId} initial={result?.items.find((o) => o.id === openId)} onClose={close} />
+      )}
     </>
   )
 }
