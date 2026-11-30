@@ -109,3 +109,17 @@ Never delete or renumber items.
   `uvicorn` now listed as direct; only new packages added, nothing upgraded, `pip check` OK).
   After merging, please run `pip install -r requirements.txt`. Node.js is only needed if you work on `frontend/`.
   → done 2026-11-29: reviewed and agreed, PR #47 merged. `pip install -r requirements.txt` done, `pip check` OK, 76 tests pass.
+- [ ] **F16** 2026-11-30 — **Proposal: a secondary domain** (answer with an item; needs your agreement — contract change).
+  Many offers really belong to two domains ("Commercial technique en solutions informatiques" = `commercial_vente` +
+  `info_telecom`; "Technicien de maintenance électromécanique" = `elec_meca` + `industrie_production`, your weakest pair
+  on the gold set: F1 0.54 / 0.65). Today the contract forces one class. Proposal, without going full multi-label:
+  1. **Contract v3.2**: new **nullable** columns `secondary_domain` (class code) and `secondary_confidence` (0–1) —
+     a cheap change by the contract's stability rule; `predicted_domain` stays the main class.
+  2. **Your side**: a function (e.g. `predict_top2(title, description)` or a new optional return in `predict()`)
+     giving the 2nd class when its probability is high enough — threshold chosen by you on the 200 gold offers
+     (e.g. 2nd proba ≥ 0.3), like the low-confidence rule F2. Bonus for the report: how often the gold label is the
+     2nd class (= "near misses" between overlapping classes).
+  3. **My side**: store the two columns in the pipeline (re-classification rule unchanged), show both badges in the
+     portal, and let the domain filter also match `secondary_domain`.
+  If you agree, I prepare the contract PR (v3.2) for your review. If you prefer to keep one class, tell me and we
+  just mention the limitation in the report (Evaluation / possible improvements).
