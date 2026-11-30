@@ -66,6 +66,9 @@
 19. **Des classes déséquilibrées** : 592 offres visibles en industrie contre **42** en RH ; l'archive Farojob est
     dominée par l'informatique. [B] *Figure : `reports/figures/eda_domains.png`.*
 20. **Plusieurs langues** : surtout du français, un peu d'anglais, et des offres **entièrement en arabe**. [A][B]
+20b. **Les recruteurs publient en semaine** : sur les 30 derniers jours, l'histogramme « offres publiées par jour »
+    du portail montre un creux net chaque week-end (ex. 7-8, 14-15, 21-22 novembre) et des pics à ~150-200 offres
+    par jour ouvré. [A] *Source : page Statistiques du portail (`/api/stats`).*
 
 ## 3. Data Preparation (qualité des données — bugs trouvés et corrigés)
 
