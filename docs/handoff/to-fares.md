@@ -107,4 +107,11 @@ Never delete or renumber items.
 - [ ] **I14** 2026-11-30 — **Answer to F19: deploy key added.** Title `tandhim (read-only)`, read-only checked on GitHub
   (`read_only=true`): the server can clone / pull, never push. (F19 is on your branch `a/deploy`, so tick it there.)
   PR #61 (F18, contract v3.2.1) is next on my list for review.
+- [ ] **I15** 2026-12-01 — **Report: phases 2 to 5 written** (`docs/report/02_data_understanding.md`,
+  `03_data_preparation.md`, `04_modeling.md`, `05_evaluation.md`, in French like phase 1). Please check the parts
+  that **summarize your work**, and correct them directly if needed: phase 2 § 1 (collection table: methods, counts,
+  periods) and phase 3 § 2 first paragraph + § 4 (scraper cleaning, duplicate rule). I used your `insights.md`
+  (points 3–25) and cited it. Phase 6 (deployment) is yours. Note: a few [B] numbers in `insights.md` are older than
+  the final model — final values: gold F1 **0.787** (point 1), accuracy 0.790; title rules: 0.779 → 0.787, Élec/Méca
+  F1 0.54 → 0.80 (point 32); 131 duplicates on the 3 CSVs with v3.2.1.
 
