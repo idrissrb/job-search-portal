@@ -1,44 +1,43 @@
 id,title,label,pred,confidence,weak_label,site_category,model_followed_site_label
-farojob:181273,Clinique du centre recrute Agent de Réception (Homme),admin_secretariat,sante_pharma,0.828,admin_secretariat,Administratif | Santé,False
-keejob:249439,gent de saisie de données,admin_secretariat,info_telecom,0.621,info_telecom,Informatique / Multimédia,True
+farojob:181273,Clinique du centre recrute Agent de Réception (Homme),admin_secretariat,sante_pharma,0.827,admin_secretariat,Administratif | Santé,False
+keejob:249439,gent de saisie de données,admin_secretariat,info_telecom,0.616,info_telecom,Informatique / Multimédia,True
 farojob:179286,Clinique du centre recrute Assistante Administrative,admin_secretariat,sante_pharma,0.732,admin_secretariat,Administratif | Santé,False
-keejob:249360,Coordinatrice commerciale d'agence,admin_secretariat,commercial_vente,0.482,btp_immobilier,Architecture / Immobilier,False
-keejob:250091,Assistante orthodontique,admin_secretariat,sante_pharma,0.51,service_client,Call Center / Télévente | Marketing / Publicité / Communication | Santé / Paramédical / Optique | Tourisme / Hôtellerie / Restauration / Loisirs,False
-keejob:250081,DIRECTEUR GENERAL,autre,commercial_vente,0.236,autre,Direction / Management / Stratégie,False
+keejob:249360,Coordinatrice commerciale d'agence,admin_secretariat,commercial_vente,0.468,btp_immobilier,Architecture / Immobilier,False
+keejob:250091,Assistante orthodontique,admin_secretariat,sante_pharma,0.513,service_client,Call Center / Télévente | Marketing / Publicité / Communication | Santé / Paramédical / Optique | Tourisme / Hôtellerie / Restauration / Loisirs,False
+keejob:250081,DIRECTEUR GENERAL,autre,commercial_vente,0.24,autre,Direction / Management / Stratégie,False
 keejob:249370,Agent de ménage,autre,enseignement_formation,0.193,industrie_production,Agent Polyvalent / Ouvrier Spécialisé,False
-keejob:250402,agent immobilier à hammamet,btp_immobilier,commercial_vente,0.418,btp_immobilier,Commercial / Vente / Distribution | Ingénieur / Industrie / Production | Bâtiment Travaux Public Btp | Architecture / Immobilier,False
-farojob:180634,ALUBAT recrute Des techniciens en menuiserie d’aluminium,btp_immobilier,industrie_production,0.584,industrie_production,Industrie Métalliques,True
-keejob:250332,Agent immobilier Tecnocasa Menzah 7,btp_immobilier,commercial_vente,0.469,btp_immobilier,Architecture / Immobilier,False
-farojob:181349,Société d’électroménager recrute Responsable hygiène et entretien Bâtiments,btp_immobilier,elec_meca,0.457,elec_meca,Industrie électro-mécaniques,True
-keejob:250345,Superviseur Médical,commercial_vente,sante_pharma,0.888,commercial_vente,Commercial / Vente / Distribution | Santé / Paramédical / Optique | Direction / Management / Stratégie,False
+keejob:250402,agent immobilier à hammamet,btp_immobilier,commercial_vente,0.406,btp_immobilier,Commercial / Vente / Distribution | Ingénieur / Industrie / Production | Bâtiment Travaux Public Btp | Architecture / Immobilier,False
+farojob:180634,ALUBAT recrute Des techniciens en menuiserie d’aluminium,btp_immobilier,industrie_production,0.59,industrie_production,Industrie Métalliques,True
+keejob:250332,Agent immobilier Tecnocasa Menzah 7,btp_immobilier,commercial_vente,0.457,btp_immobilier,Architecture / Immobilier,False
+farojob:181349,Société d’électroménager recrute Responsable hygiène et entretien Bâtiments,btp_immobilier,elec_meca,0.459,elec_meca,Industrie électro-mécaniques,True
+keejob:250345,Superviseur Médical,commercial_vente,sante_pharma,0.895,commercial_vente,Commercial / Vente / Distribution | Santé / Paramédical / Optique | Direction / Management / Stratégie,False
 keejob:249494,Agent(e) de Livraison (H/F),commercial_vente,logistique_transport,0.289,logistique_transport,Transport / Livraison / Manutention,True
-keejob:249660,Proposal Manager (Responsable propositions),commercial_vente,finance_compta,0.254,btp_immobilier,Consultant / Étude / Conseil | Bâtiment Travaux Public Btp,False
-keejob:250228,Responsable Showroom & Concepteur Cuisines,commercial_vente,marketing_comm,0.153,info_telecom,Technicien / Industrie / Production | Informatique / Multimédia | Consultant / Étude / Conseil | Architecture / Immobilier,False
-keejob:249556,Responsable Commercial,commercial_vente,service_client,0.582,commercial_vente,Commercial / Vente / Distribution,False
-keejob:249328,B2B Sales Representatives,commercial_vente,info_telecom,0.427,commercial_vente,Commercial / Vente / Distribution | Marketing / Publicité / Communication,False
-keejob:250051,Technico-commercial/refroidissement industr,commercial_vente,elec_meca,0.451,elec_meca,Ingénieur / Industrie / Production | Électronique / Électricité / Énergie | Automobile / Moteurs / Engins Mécaniques | Aéronautique / Aviation / Voyages,True
-keejob:250351,QA/QC Superviseur Électrique,elec_meca,btp_immobilier,0.389,elec_meca,Électronique / Électricité / Énergie,False
-keejob:249480,Préparateur(trice) de véhicules neufs (PDI),elec_meca,logistique_transport,0.416,elec_meca,Automobile / Moteurs / Engins Mécaniques,False
+keejob:249660,Proposal Manager (Responsable propositions),commercial_vente,finance_compta,0.252,btp_immobilier,Consultant / Étude / Conseil | Bâtiment Travaux Public Btp,False
+keejob:250228,Responsable Showroom & Concepteur Cuisines,commercial_vente,marketing_comm,0.154,info_telecom,Technicien / Industrie / Production | Informatique / Multimédia | Consultant / Étude / Conseil | Architecture / Immobilier,False
+keejob:249328,B2B Sales Representatives,commercial_vente,info_telecom,0.426,commercial_vente,Commercial / Vente / Distribution | Marketing / Publicité / Communication,False
+keejob:250051,Technico-commercial/refroidissement industr,commercial_vente,elec_meca,0.449,elec_meca,Ingénieur / Industrie / Production | Électronique / Électricité / Énergie | Automobile / Moteurs / Engins Mécaniques | Aéronautique / Aviation / Voyages,True
+keejob:250351,QA/QC Superviseur Électrique,elec_meca,btp_immobilier,0.392,elec_meca,Électronique / Électricité / Énergie,False
+keejob:249480,Préparateur(trice) de véhicules neufs (PDI),elec_meca,logistique_transport,0.414,elec_meca,Automobile / Moteurs / Engins Mécaniques,False
 keejob:250012,Responsable Équipe Autonome de Production,elec_meca,industrie_production,0.898,elec_meca,Ingénieur / Industrie / Production | Automobile / Moteurs / Engins Mécaniques,False
-farojob:193215,Stgi-marine recrute dessinateur BE,elec_meca,industrie_production,0.402,,Autres,False
-farojob:185077,UNIGO Studies recrute Conseiller(e) en orientation,enseignement_formation,service_client,0.144,enseignement_formation,Consulting | Enseignement | Formation,False
-keejob:250292,Coordinateur process& contrôle interne,finance_compta,industrie_production,0.575,finance_compta,Comptabilité / Gestion Finance / Audit,False
-keejob:249681,Chargé(e) de Recouvrement francophone,finance_compta,service_client,0.437,commercial_vente,Commercial / Vente / Distribution | Comptabilité / Gestion Finance / Audit | Call Center / Télévente | Marketing / Publicité / Communication,False
-keejob:249497,Haffouz-Commerciaux terrain en Microfinance,finance_compta,commercial_vente,0.533,commercial_vente,Commercial / Vente / Distribution,True
-keejob:250082,CONTROLEUR DE GESTION INDUSTRIEL,finance_compta,industrie_production,0.36,finance_compta,Comptabilité / Gestion Finance / Audit,False
-keejob:249973,Hygiéniste,industrie_production,sante_pharma,0.607,sante_pharma,Technicien / Industrie / Production | Santé / Paramédical / Optique | Agricuture / Agro-Alimentaire / Environnement,True
-keejob:249593,Ouvrier,industrie_production,info_telecom,0.165,marketing_comm,Journalisme / Traduction / Édition,False
-keejob:250407,conducteur machine BJO,industrie_production,elec_meca,0.453,,Technicien / Industrie / Production,False
-keejob:249638,Technicien en Génie Mécanique,industrie_production,elec_meca,0.654,industrie_production,Technicien / Industrie / Production | Ingénieur / Industrie / Production | Maintenance / Qualité | Informatique / Multimédia | Automobile / Moteurs / Engins Mécaniques,False
-keejob:249578,Opérateur (rice) conditionnement,industrie_production,sante_pharma,0.778,industrie_production,Agent Polyvalent / Ouvrier Spécialisé,False
-keejob:249829,Ingénieur Programmation Arkite,info_telecom,elec_meca,0.637,info_telecom,Ingénieur / Industrie / Production | Informatique / Multimédia,False
-keejob:249474,Chargé(e) d’études des commandes FTTx,info_telecom,elec_meca,0.232,marketing_comm,Marketing / Publicité / Communication | Consultant / Étude / Conseil | Télécoms / Réseaux,False
-keejob:250162,Responsable stock,logistique_transport,finance_compta,0.414,logistique_transport,Achats / Logistique,False
-keejob:249812,Responsable Planification & Prévisions,logistique_transport,industrie_production,0.492,commercial_vente,Commercial / Vente / Distribution | Maintenance / Qualité | Achats / Logistique | Direction / Management / Stratégie | Transport / Livraison / Manutention | Export / Transit,False
-keejob:250095,Gestionnaire des stocks,logistique_transport,finance_compta,0.414,hotellerie_tourisme,Tourisme / Hôtellerie / Restauration / Loisirs,False
-keejob:249813,Chargé(e) de Marketing Opérationnel,marketing_comm,commercial_vente,0.449,marketing_comm,Marketing / Publicité / Communication,False
-keejob:249581,Data Analyst Marketing (H/F),marketing_comm,info_telecom,0.304,marketing_comm,Marketing / Publicité / Communication | Consultant / Étude / Conseil,False
-keejob:250161,Branding & Communications Manager,marketing_comm,autre,0.327,marketing_comm,Marketing / Publicité / Communication,False
-keejob:250447,Chargé de Recrutement & Prospection Médicale,rh,sante_pharma,0.324,rh,Ressources Humaines / Social,False
-keejob:249781,HRBP H/F,rh,service_client,0.546,rh,Ressources Humaines / Social,False
-keejob:250089,Chargée SAV (Service Après-Vente),service_client,commercial_vente,0.29,autre,Agricuture / Agro-Alimentaire / Environnement,False
+farojob:193215,Stgi-marine recrute dessinateur BE,elec_meca,industrie_production,0.403,,Autres,False
+farojob:185077,UNIGO Studies recrute Conseiller(e) en orientation,enseignement_formation,admin_secretariat,0.147,enseignement_formation,Consulting | Enseignement | Formation,False
+keejob:250292,Coordinateur process& contrôle interne,finance_compta,industrie_production,0.578,finance_compta,Comptabilité / Gestion Finance / Audit,False
+keejob:249497,Haffouz-Commerciaux terrain en Microfinance,finance_compta,commercial_vente,0.572,commercial_vente,Commercial / Vente / Distribution,True
+keejob:250082,CONTROLEUR DE GESTION INDUSTRIEL,finance_compta,industrie_production,0.362,finance_compta,Comptabilité / Gestion Finance / Audit,False
+keejob:249973,Hygiéniste,industrie_production,sante_pharma,0.604,sante_pharma,Technicien / Industrie / Production | Santé / Paramédical / Optique | Agricuture / Agro-Alimentaire / Environnement,True
+keejob:249593,Ouvrier,industrie_production,info_telecom,0.167,marketing_comm,Journalisme / Traduction / Édition,False
+keejob:250407,conducteur machine BJO,industrie_production,elec_meca,0.459,,Technicien / Industrie / Production,False
+keejob:249638,Technicien en Génie Mécanique,industrie_production,elec_meca,0.66,industrie_production,Technicien / Industrie / Production | Ingénieur / Industrie / Production | Maintenance / Qualité | Informatique / Multimédia | Automobile / Moteurs / Engins Mécaniques,False
+keejob:249578,Opérateur (rice) conditionnement,industrie_production,sante_pharma,0.783,industrie_production,Agent Polyvalent / Ouvrier Spécialisé,False
+keejob:249829,Ingénieur Programmation Arkite,info_telecom,elec_meca,0.638,info_telecom,Ingénieur / Industrie / Production | Informatique / Multimédia,False
+keejob:249474,Chargé(e) d’études des commandes FTTx,info_telecom,elec_meca,0.23,marketing_comm,Marketing / Publicité / Communication | Consultant / Étude / Conseil | Télécoms / Réseaux,False
+keejob:250162,Responsable stock,logistique_transport,finance_compta,0.421,logistique_transport,Achats / Logistique,False
+keejob:249812,Responsable Planification & Prévisions,logistique_transport,industrie_production,0.496,commercial_vente,Commercial / Vente / Distribution | Maintenance / Qualité | Achats / Logistique | Direction / Management / Stratégie | Transport / Livraison / Manutention | Export / Transit,False
+keejob:250095,Gestionnaire des stocks,logistique_transport,finance_compta,0.408,hotellerie_tourisme,Tourisme / Hôtellerie / Restauration / Loisirs,False
+keejob:249813,Chargé(e) de Marketing Opérationnel,marketing_comm,commercial_vente,0.46,marketing_comm,Marketing / Publicité / Communication,False
+keejob:249581,Data Analyst Marketing (H/F),marketing_comm,info_telecom,0.294,marketing_comm,Marketing / Publicité / Communication | Consultant / Étude / Conseil,False
+keejob:250161,Branding & Communications Manager,marketing_comm,autre,0.334,marketing_comm,Marketing / Publicité / Communication,False
+keejob:250447,Chargé de Recrutement & Prospection Médicale,rh,sante_pharma,0.333,rh,Ressources Humaines / Social,False
+keejob:250089,Chargée SAV (Service Après-Vente),service_client,commercial_vente,0.291,autre,Agricuture / Agro-Alimentaire / Environnement,False
+keejob:249537,Conseillers client bilingues,service_client,commercial_vente,0.441,service_client,Call Center / Télévente,False
+keejob:249538,Conseillers Client,service_client,commercial_vente,0.461,service_client,Call Center / Télévente | Marketing / Publicité / Communication,False
