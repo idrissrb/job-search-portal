@@ -114,7 +114,7 @@
 36. **Robustesse** : écriture offre par offre (décidée après avoir **perdu 35 min** de scraping), verrou « un seul
     run à la fois » (vu en vrai : 3 runs refusés proprement), logs horodatés, codes de sortie 0/1/2. [A]
 37. ⭐ **Reclassification automatique** : un nouveau modèle est reconnu par sa version et toutes les offres sont
-    reclassées sans re-scraping (884, puis 3 711 offres reclassées en une passe). [A][B]
+    reclassées sans re-scraping (884 offres Keejob reclassées en une passe à l'arrivée du modèle final). [A][B]
 38. **Scheduler** : run complet à 03:00, runs rapides à 09:00, 15:00, 21:00 (heure de Tunis), chaque run dans un
     **nouveau processus** → le dernier modèle est toujours chargé, un plantage n'arrête pas le scheduler. [A]
 39. **Choix du frontend** : de Streamlit vers **FastAPI + React / TypeScript / Tailwind CSS**, pour un design sur
