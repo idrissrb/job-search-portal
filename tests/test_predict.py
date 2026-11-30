@@ -47,5 +47,29 @@ def test_low_confidence_returns_autre_with_real_confidence(monkeypatch, tmp_path
     code, conf = predict_module.predict("Développeur Django", "Développement d'API web")
     monkeypatch.setattr(predict_module, "CONFIDENCE_THRESHOLD", conf + 0.01)
     assert predict_module.predict("Développeur Django", "Développement d'API web") == ("autre", conf)
-    assert predict_module.model_version().endswith(f"+t{conf + 0.01}")
+    assert f"+t{conf + 0.01}+s" in predict_module.model_version()
+    predict_module._load_model.cache_clear()
+
+
+def test_predict_top2_secondary_domain(monkeypatch, tmp_path):
+    test_saved_pipeline_with_cleaning_predicts_codes(monkeypatch, tmp_path)
+    monkeypatch.setattr(predict_module, "MODEL_PATH", tmp_path / "classifier.joblib")
+    predict_module._load_model.cache_clear()
+    title, desc = "Développeur comptable", "API web et comptabilité"   # between the 2 classes of the toy model
+    code, conf, code2, conf2 = predict_module.predict_top2(title, desc)
+    assert (code, conf) == predict_module.predict(title, desc)          # same main class as predict()
+    monkeypatch.setattr(predict_module, "SECONDARY_THRESHOLD", 0.0)
+    _, _, code2, conf2 = predict_module.predict_top2(title, desc)
+    assert code2 in CLASSES and code2 != code and 0 <= conf2 <= conf
+    monkeypatch.setattr(predict_module, "SECONDARY_THRESHOLD", 1.01)
+    assert predict_module.predict_top2(title, desc)[2:] == (None, None)
+    monkeypatch.setattr(predict_module, "CONFIDENCE_THRESHOLD", 1.01)  # low confidence -> autre, no secondary
+    assert predict_module.predict_top2(title, desc)[0::2] == ("autre", None)
+    predict_module._load_model.cache_clear()
+
+
+def test_predict_top2_without_model(monkeypatch, tmp_path):
+    monkeypatch.setattr(predict_module, "MODEL_PATH", tmp_path / "missing.joblib")
+    predict_module._load_model.cache_clear()
+    assert predict_module.predict_top2("Comptable") == ("autre", 0.0, None, None)
     predict_module._load_model.cache_clear()

@@ -39,7 +39,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer
 
 from src.ml.baselines import KeywordClassifier, LabelEncodedXGB
-from src.ml.labels import CLASSES, DISPLAY_NAMES, normalize, weak_label
+from src.ml.labels import CLASSES, DISPLAY_NAMES, weak_label
 from src.ml.preprocess import build_text, clean_texts
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -66,15 +66,27 @@ def load_offers(pattern: str | None = None) -> pd.DataFrame:
 
 
 def mark_duplicates(df: pd.DataFrame) -> pd.Series:
-    """Contract rule: same normalized title + company + date_posted = duplicate; never when company or
-    date_posted is NULL. The first scraped is the original. Returns True for copies."""
-    original_index = df.index
-    df = df.sort_values("scraped_at", kind="stable") if "scraped_at" in df else df
-    key_ok = df["company"].notna() & df["date_posted"].notna()
-    key = (df["title"].fillna("").map(normalize) + "|" + df["company"].fillna("").map(normalize)
-           + "|" + df["date_posted"].fillna(""))
-    dup = key_ok & key.duplicated(keep="first")
-    return dup.reindex(original_index)
+    """Contract rule "Cross-site duplicates" (v3.2), computed by A's own code: the rows are loaded into an
+    in-memory SQLite table and `src.db.recompute_duplicates` marks the copies, so training, EDA and the portal
+    always use the same rule (same company + title without "(H/F)" / " | <place>", dates <= 30 days apart,
+    same governorate or one unknown; the first scraped is the original). Returns True for copies.
+    A repeated `id` (same offer in two CSVs) is a copy too."""
+    from src import db
+
+    conn = db.connect(":memory:")
+    first = ~df["id"].duplicated(keep="first")
+    cols = ["id", "source", "url", "title", "company", "governorate", "date_posted", "scraped_at"]
+    rows = df.loc[first].reindex(columns=cols).astype(object).where(lambda x: x.notna(), None)
+    rows = rows.assign(source=rows["source"].fillna(""), url=rows["url"].fillna(""), title=rows["title"].fillna(""),
+                       scraped_at=rows["scraped_at"].fillna(""))
+    conn.executemany(
+        "INSERT INTO offers (id, source, url, title, company, governorate, date_posted, scraped_at, last_seen_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [(*r, r[-1]) for r in rows.itertuples(index=False, name=None)])
+    db.recompute_duplicates(conn)
+    copies = {r["id"] for r in conn.execute("SELECT id FROM offers WHERE duplicate_of IS NOT NULL")}
+    conn.close()
+    return (df["id"].isin(copies) & first) | ~first
 
 
 def prepare(df: pd.DataFrame, manual_labels: Path | None = MANUAL_LABELS) -> pd.DataFrame:
