@@ -6,18 +6,24 @@ Dernière mise à jour : 2026-11-29 (soir).
 
 ## ▶ Reprendre ici (session suivante)
 
-État au 2026-11-30 (soir) : **le portail est terminé** (PR du portail mergée), contrat v3.2 mergé (domaine secondaire +
-nouvelle règle des doublons), `predict_top2()` d'Idriss branché (11,9 % des offres ont un 2ᵉ domaine).
-1. Vérifier la **PR #61** (contrat v3.2.1, cas limites des doublons trouvés par Idriss, item F18) : mergée ? sinon la rappeler.
-2. Idriss va envoyer un **nouveau `models/classifier.joblib`** (réentraîné avec les doublons v3.2) : le placer dans
-   `models/`, puis `python -m src.pipeline --quick` reclasse tout.
-3. **Prochaine étape : le déploiement sur `tandhim`** (Docker : image multi-étapes Node → Python ; 2 services :
-   scheduler `--quick-runs --run-now` et portail `uvicorn src.app.api:app` ; volume pour `data/` et `models/` ;
-   `tailscale serve` sur le port 8446 ; limites mémoire). Expliquer à Fares avant de coder, étape par étape.
-4. Plus tard : la partie de Fares dans le rapport (`docs/report/insights.md` contient 42 constats prêts à citer).
+État au 2026-11-30 (nuit) : **le portail est déployé** sur le serveur maison `tandhim` :
+**https://jobsearch.tail09ac93.ts.net** (privé, tailnet). Projet Compose `jobsearch` dans `~/jobsearch` (sidecar
+Tailscale `ts`, `portal`, `scheduler`), aucun port publié, limites mémoire/CPU. Détails : `deploy/README.md`.
+- **Automatique** : runs du scheduler (complet 03:00, rapides 09/15/21) ; `deploy/cron.sh` (cron, toutes les 15 min) :
+  sauvegarde de la base vers 2 h (7 gardées), mises à jour du code **appliquées la nuit entre 5 h et 7 h** avec retour
+  arrière si le portail n'est pas sain ; tâche Windows `jobsearch-sync-model` sur le PC de Fares : un nouveau
+  `models\classifier.joblib` est envoyé, testé dans l'image puis installé (ancien gardé en `.prev`).
+- **Incident du 2026-11-30** : la construction de l'image en journée a ralenti Tandhim quelques minutes (un contrôle de
+  santé en échec, aucun redémarrage) → les constructions se font désormais la nuit. Vérification avant/après : les
+  8 conteneurs de tandhim/messenger/camera intacts, `tailscale serve` du serveur inchangé, +150 Mo de RAM.
 
-**Lancer le portail en local :** `uvicorn src.app.api:app` (API + site compilé sur http://127.0.0.1:8000) ou, pour
-développer, `cd frontend && npm ci && npm run dev` (http://localhost:5173, appels `/api` transmis au port 8000).
+Suite possible :
+1. **Partie de Fares dans le rapport** : phase 6 (déploiement) + relire les parties « collecte » (`docs/report/`) ;
+   `docs/report/insights.md` contient les constats prêts à citer (le déploiement = points 34 à 41 + cet incident).
+2. Le jour de la soutenance : activer Funnel (`deploy/README.md`, « Démo publique »), puis le couper.
+3. Idriss réentraîne parfois : rien à faire, la synchronisation du modèle est automatique.
+
+**Lancer le portail en local :** `uvicorn src.app.api:app` (http://127.0.0.1:8000) ou `cd frontend && npm run dev`.
 
 ## Ce qui est terminé (tout est mergé dans `main`)
 
