@@ -1,0 +1,11 @@
+true,pred,count,share_of_true_class
+industrie_production,elec_meca,31,0.166
+info_telecom,marketing_comm,20,0.074
+elec_meca,industrie_production,18,0.162
+commercial_vente,finance_compta,11,0.05
+info_telecom,commercial_vente,11,0.041
+admin_secretariat,commercial_vente,10,0.076
+admin_secretariat,industrie_production,10,0.076
+finance_compta,admin_secretariat,9,0.06
+commercial_vente,marketing_comm,9,0.041
+logistique_transport,industrie_production,8,0.14
