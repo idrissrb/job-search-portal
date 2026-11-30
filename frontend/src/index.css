@@ -1,28 +1,24 @@
 @import 'tailwindcss';
 
 /* ------------------------------------------------------------------
-   Theme: "neo-brutalist" style — off-white background, dark green
-   titles, lavender and yellow blocks, 2px black borders and a hard
-   black shadow offset to the bottom-right. Defined once, used everywhere
-   through Tailwind classes (bg-sun, text-forest, shadow-brutal, …).
+   Theme: clean "job board" style — black top bar and search band,
+   white page, rounded white cards holding a pastel block whose colour
+   depends on the job domain (see src/domains.ts), outlined pill tags,
+   black pill buttons. Defined once, used through Tailwind classes.
    ------------------------------------------------------------------ */
 @theme {
-  --color-paper: #f3f2ee;      /* page background */
-  --color-ink: #111111;        /* text, borders, shadows */
-  --color-forest: #0f5a3a;     /* titles, illustrations */
-  --color-forest-light: #dcebe2;
-  --color-lavender: #b9b5f4;
-  --color-sun: #f4e04d;
-  --color-muted: #5b5b57;      /* secondary text */
+  --color-ink: #111111;          /* top bar, buttons, main text */
+  --color-ink-soft: #2a2a2a;     /* fields on the black band */
+  --color-page: #ffffff;
+  --color-surface: #f6f6f4;      /* light panels */
+  --color-line: #e6e6e3;         /* card and separator borders */
+  --color-muted: #6b6b68;        /* secondary text */
+  --color-accent: #8ec5ff;       /* light blue: active filters, links on dark */
 
-  --font-display: 'Archivo Black', 'Arial Black', sans-serif;
-  --font-sans: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', 'Segoe UI', system-ui, sans-serif;
 
-  --radius-card: 0.9rem;
-
-  --shadow-brutal-sm: 3px 3px 0 0 var(--color-ink);
-  --shadow-brutal: 5px 5px 0 0 var(--color-ink);
-  --shadow-brutal-lg: 8px 8px 0 0 var(--color-ink);
+  --radius-card: 1.5rem;
+  --radius-block: 1.15rem;
 }
 
 html {
@@ -30,11 +26,11 @@ html {
 }
 
 body {
-  @apply bg-paper font-sans text-ink antialiased;
+  @apply bg-page font-sans text-ink antialiased;
 }
 
 /* Keyboard focus always visible (accessibility) */
 :focus-visible {
-  outline: 3px solid var(--color-forest);
-  outline-offset: 3px;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
