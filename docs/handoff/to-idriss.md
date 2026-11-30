@@ -143,3 +143,9 @@ Never delete or renumber items.
      when the test data has no governorate) — harmless, FYI.
   → done 2026-11-30: reviewed, OK for me (PR #58). `predict_top2()` added and `mark_duplicates()` now calls your
   `db.recompute_duplicates` (see I13). EDA warning fixed.
+- [ ] **F18** 2026-11-30 — **Review needed** (shared file): contract **v3.2.1** on branch `a/dup-rule-edge-cases`, your
+  two edge cases from I13. (1) `normalize()` keeps `+` and `#` ("C++" ≠ "C#"; portal search benefits too). (2) The
+  trailing " | <place>" is removed for **Tanitjobs only** — and when the source is unknown (None / ""), as before, so
+  your `test_duplicates_follow_contract_rule` (no `source` column) still passes; Keejob/Farojob titles keep it
+  ("Backoffice Specialist | ITALIANO B2" ≠ "… | ESPAÑOL B2"). New test: `recompute_duplicates` on the minimal
+  in-memory table your `mark_duplicates()` builds. On the real DB: still 108 copies (no such case today). All tests pass.
