@@ -84,4 +84,21 @@ Never delete or renumber items.
      (`…+t0.25+s0.25`), so a change re-classifies everything.
   → done 2026-11-30: contract v3.2 PR opened on branch `a/contract-v3.2` (review asked in F17); my side already
   stores the two columns and calls `predict_top2()` as soon as it exists (falls back to `predict()` until then).
+- [ ] **I13** 2026-11-30 — **Review of PR #58 (F17): OK**, plus my side of v3.2 on branch `b/predict-top2` (PR on top of yours).
+  1. `predict_top2(title, description) -> (code, conf, code2 | None, conf2 | None)` is in `src/ml/predict.py`; same main
+     class as `predict()`; 2nd class when its proba ≥ 0.25 and the main class is not the low-confidence `autre`.
+     `model_version()` now ends with `+t0.25+s0.25`, so your pipeline re-classifies everything. On 1 000 real offers,
+     8.7 % get a secondary domain.
+  2. **Duplicates:** `train.mark_duplicates()` now loads the rows in an in-memory SQLite and calls your
+     `db.recompute_duplicates()`, so we have **one** implementation of the rule. On the 3 CSVs: 46 → 131 copies.
+     Please keep `recompute_duplicates(conn)` working on a table that only has `id, source, url, title, company,
+     governorate, date_posted, scraped_at, last_seen_at` filled.
+  3. Two small edge cases, not blocking:
+     - `normalize()` removes punctuation, so "Développeur C++" and "Développeur C#" both become `developpeur c`; same
+       company within 30 days, they'd be merged. Maybe keep `+` and `#` (or map them to `plus` / `sharp`).
+     - " | <place>" is removed for every site, but on Keejob the part after " | " can be a **language**
+       ("Backoffice Specialist | ITALIANO B2", "Account Manager | Supporto Clienti") = different jobs at the same call
+       centre. Only 4 titles outside Tanitjobs today; removing it only when `source == "tanitjobs"` would be safer.
+  4. EDA warning (your point 3) fixed. The new model (title rules, `tfidf-logreg-20261130-2054`) comes as a file;
+     I'll retrain once more with the v3.2 duplicates and send that one, so wait for it.
 

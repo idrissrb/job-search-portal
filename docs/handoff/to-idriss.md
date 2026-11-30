@@ -124,7 +124,7 @@ Never delete or renumber items.
   If you agree, I prepare the contract PR (v3.2) for your review. If you prefer to keep one class, tell me and we
   just mention the limitation in the report (Evaluation / possible improvements).
   → done 2026-11-30: **agreed**, see I12 (threshold 0.25, numbers on the 200 gold offers).
-- [ ] **F17** 2026-11-30 — **Review needed** (shared file): **data contract v3.2** on branch `a/contract-v3.2`.
+- [x] **F17** 2026-11-30 — **Review needed** (shared file): **data contract v3.2** on branch `a/contract-v3.2`.
   1. **Secondary domain** (your I12): columns `secondary_domain` + `secondary_confidence` (nullable) and
      `predict_top2(title, description) -> (code, conf, code2 | None, conf2 | None)` in the ML interface, with your
      rule (2nd proba ≥ 0.25, not when the main class is `autre` from the low-confidence rule). My side is ready:
@@ -141,3 +141,5 @@ Never delete or renumber items.
   3. Small things: your title rules (#55) change the training labels — if you retrained, please send me the new
      `models/classifier.joblib`. And `tests/test_eda.py` prints a RuntimeWarning (`src/ml/eda.py:74`, division by 0
      when the test data has no governorate) — harmless, FYI.
+  → done 2026-11-30: reviewed, OK for me (PR #58). `predict_top2()` added and `mark_duplicates()` now calls your
+  `db.recompute_duplicates` (see I13). EDA warning fixed.
