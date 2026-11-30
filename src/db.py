@@ -1,6 +1,6 @@
 """SQLite access for the `offers` table. Owner: Person A (Fares).
 
-Implements the table and rules of docs/DATA_CONTRACT.md (v3):
+Implements the table and rules of docs/DATA_CONTRACT.md (v3.2):
 - missing values stored as NULL,
 - re-scrape: site fields updated, `id` and `scraped_at` kept, `last_seen_at` = now,
 - cross-site duplicates kept and marked with `duplicate_of`,
@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 import sqlite3
 import unicodedata
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -24,7 +24,7 @@ SITE_COLUMNS = [
     "work_mode", "experience", "education_level", "salary", "site_category",
     "description", "date_posted", "date_expires",
 ]
-ML_COLUMNS = ["predicted_domain", "confidence", "model_version"]
+ML_COLUMNS = ["predicted_domain", "confidence", "model_version", "secondary_domain", "secondary_confidence"]
 COLUMNS = ["id", *SITE_COLUMNS, "scraped_at", "last_seen_at", "duplicate_of", *ML_COLUMNS]
 
 _SCHEMA = """
@@ -50,7 +50,9 @@ CREATE TABLE IF NOT EXISTS offers (
     duplicate_of     TEXT,
     predicted_domain TEXT,
     confidence       REAL,
-    model_version    TEXT
+    model_version    TEXT,
+    secondary_domain     TEXT,
+    secondary_confidence REAL
 );
 CREATE INDEX IF NOT EXISTS idx_offers_source ON offers(source);
 CREATE INDEX IF NOT EXISTS idx_offers_domain ON offers(predicted_domain);
@@ -70,7 +72,21 @@ def connect(path: str | Path = DB_PATH) -> sqlite3.Connection:
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     conn.executescript(_SCHEMA)
+    _migrate(conn)
     return conn
+
+
+# Columns added after a DB may already exist: (column, SQL type). Added with ALTER TABLE, NULL for old rows.
+_ADDED_COLUMNS = [("secondary_domain", "TEXT"), ("secondary_confidence", "REAL")]  # contract v3.2
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    """Bring an older DB up to date: add the nullable columns of newer contract versions."""
+    existing = {row["name"] for row in conn.execute("PRAGMA table_info(offers)")}
+    for column, sql_type in _ADDED_COLUMNS:
+        if column not in existing:
+            conn.execute(f"ALTER TABLE offers ADD COLUMN {column} {sql_type}")
+    conn.commit()
 
 
 def _clean(value):
@@ -137,12 +153,15 @@ def mark_seen(conn: sqlite3.Connection, offer: dict, now: str | None = None) -> 
 
 
 def set_prediction(
-    conn: sqlite3.Connection, offer_id: str, domain: str, confidence: float, model_version: str
+    conn: sqlite3.Connection, offer_id: str, domain: str, confidence: float, model_version: str,
+    secondary_domain: str | None = None, secondary_confidence: float | None = None,
 ) -> None:
-    """Store the result of B's `predict()` for one offer. Does not commit."""
+    """Store the result of B's `predict()` / `predict_top2()` for one offer. Does not commit."""
     conn.execute(
-        "UPDATE offers SET predicted_domain = ?, confidence = ?, model_version = ? WHERE id = ?",
-        (domain, float(confidence), model_version, offer_id),
+        "UPDATE offers SET predicted_domain = ?, confidence = ?, model_version = ?, "
+        "secondary_domain = ?, secondary_confidence = ? WHERE id = ?",
+        (domain, float(confidence), model_version, secondary_domain,
+         None if secondary_confidence is None else float(secondary_confidence), offer_id),
     )
 
 
@@ -155,41 +174,77 @@ def ids_to_reclassify(conn: sqlite3.Connection, model_version: str) -> list[str]
     return [row["id"] for row in rows]
 
 
+DUPLICATE_MAX_DAYS = 30  # contract v3.2: same offer posted on two sites at most 30 days apart
+
+_GENDER_MARK = re.compile(r"\(\s*[hf]\s*/\s*[fh]\s*(?:/\s*x\s*)?\)|\b[hf]\s*/\s*[fh]\b", re.I)
+
+
 def normalize(text: str | None) -> str | None:
-    """Lowercase, remove accents and extra spaces (used by the duplicate rule)."""
+    """Lowercase, remove accents, punctuation and extra spaces (used by the duplicate rule)."""
     if text is None:
         return None
     text = unicodedata.normalize("NFKD", text)
     text = "".join(ch for ch in text if not unicodedata.combining(ch))
-    text = re.sub(r"\s+", " ", text.lower()).strip()
+    text = re.sub(r"[^\w]+", " ", text.lower())
+    text = re.sub(r"\s+", " ", text).strip()
     return text or None
 
 
-def duplicate_key(title: str | None, company: str | None, date_posted: str | None) -> tuple | None:
-    """Key of the contract duplicate rule, or None when the offer can never be a duplicate."""
-    key = (normalize(title), normalize(company), date_posted)
+def normalize_title(title: str | None) -> str | None:
+    """Title for the duplicate rule: without the gender mark "(H/F)" and a trailing " | <place>" (Tanitjobs)."""
+    if title is None:
+        return None
+    if " | " in title:
+        head = title.rsplit(" | ", 1)[0]
+        title = head if normalize(head) else title
+    return normalize(_GENDER_MARK.sub(" ", title))
+
+
+def duplicate_key(title: str | None, company: str | None) -> tuple | None:
+    """(company, title) key of the contract duplicate rule, or None when it can never be a duplicate."""
+    key = (normalize(company), normalize_title(title))
     return None if None in key else key
 
 
-def recompute_duplicates(conn: sqlite3.Connection) -> int:
-    """Recompute `duplicate_of` for the whole table (contract rule "Cross-site duplicates").
+def _days_apart(a: str, b: str) -> int:
+    return abs((date.fromisoformat(a[:10]) - date.fromisoformat(b[:10])).days)
 
-    Offers with the same normalized title + company + date_posted are duplicates; the one scraped
-    first (ties broken by id) is the original. Returns the number of rows marked as copies.
+
+def _same_offer(original: dict, row: sqlite3.Row) -> bool:
+    """Same key already checked: dates close enough and no conflicting governorates."""
+    if _days_apart(original["date_posted"], row["date_posted"]) > DUPLICATE_MAX_DAYS:
+        return False
+    gov = original["governorate"]
+    return not gov or not row["governorate"] or gov == row["governorate"]
+
+
+def recompute_duplicates(conn: sqlite3.Connection) -> int:
+    """Recompute `duplicate_of` for the whole table (contract rule "Cross-site duplicates", v3.2).
+
+    Same normalized company + title, `date_posted` at most DUPLICATE_MAX_DAYS apart, and the same governorate
+    (or an unknown one: the same ad for two cities is two different jobs). The offer scraped first
+    (ties broken by id) is the original; a later offer is the copy of the first ORIGINAL it matches, so an
+    offer is never the copy of a copy. NULL company or date -> never a duplicate. Returns the number of copies.
     Does not commit.
     """
     rows = conn.execute(
-        "SELECT id, title, company, date_posted, duplicate_of FROM offers ORDER BY scraped_at, id"
+        "SELECT id, title, company, governorate, date_posted, duplicate_of FROM offers ORDER BY scraped_at, id"
     ).fetchall()
-    originals: dict[tuple, str] = {}
+    # key -> originals with this key: {"id", "date_posted", "governorate"}. An original with an unknown
+    # governorate takes the one of its first copy, so it cannot gather the ads of two different cities.
+    originals: dict[tuple, list[dict]] = {}
     changes, copies = [], 0
     for row in rows:
-        key = duplicate_key(row["title"], row["company"], row["date_posted"])
+        key = duplicate_key(row["title"], row["company"])
         original = None
-        if key is not None:
-            original = originals.setdefault(key, row["id"])
-            if original == row["id"]:
-                original = None
+        if key is not None and row["date_posted"]:
+            group = originals.setdefault(key, [])
+            match = next((o for o in group if _same_offer(o, row)), None)
+            if match is None:
+                group.append({"id": row["id"], "date_posted": row["date_posted"], "governorate": row["governorate"]})
+            else:
+                original = match["id"]
+                match["governorate"] = match["governorate"] or row["governorate"]
         copies += original is not None
         if original != row["duplicate_of"]:
             changes.append((original, row["id"]))

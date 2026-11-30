@@ -85,10 +85,22 @@ def current_model_version() -> str:
     return ml.model_version()
 
 
-def classify(conn: sqlite3.Connection, offer_id: str, title: str, description: str | None, version: str) -> str:
-    """predict() one offer with B's model and store the result. Returns the predicted class code."""
+def predict_with_secondary(title: str, description: str | None) -> tuple[str, float, str | None, float | None]:
+    """B's `predict_top2()` (contract v3.2) when it exists, else `predict()` with no secondary domain.
+
+    Lets the pipeline run before and after B adds `predict_top2()`.
+    """
+    top2 = getattr(ml, "predict_top2", None)
+    if top2 is not None:
+        return top2(title, description)
     domain, confidence = ml.predict(title, description)
-    db.set_prediction(conn, offer_id, domain, confidence, version)
+    return domain, confidence, None, None
+
+
+def classify(conn: sqlite3.Connection, offer_id: str, title: str, description: str | None, version: str) -> str:
+    """Classify one offer with B's model and store the result. Returns the predicted (main) class code."""
+    domain, confidence, secondary, secondary_conf = predict_with_secondary(title, description)
+    db.set_prediction(conn, offer_id, domain, confidence, version, secondary, secondary_conf)
     return domain
 
 
