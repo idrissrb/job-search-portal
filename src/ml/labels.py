@@ -264,7 +264,28 @@ def map_category(source: str, category: str) -> str | None:
     return _NORMALIZED_MAP.get(source, {}).get(normalize(category))
 
 
-def weak_label(source: str | None, site_category: str | None) -> str | None:
+# Title rules (error analysis #13, 2026-11-30): some site categories mix domains, so a few clear job titles
+# override the site's label. Matched on normalize(title) (lowercase, no accents).
+#  - maintenance: Keejob "Maintenance / Qualité" -> industrie, but maintenance technicians are elec_meca
+#    (11 of the 48 errors on the hand-checked offers). IT maintenance is left alone.
+#  - graphic design: Keejob "Informatique / Multimédia" puts graphic designers in info_telecom, while the
+#    contract puts Design in marketing_comm.
+TITLE_RULES: list[tuple[re.Pattern, str]] = [
+    (re.compile(r"\bmaintenance\b(?!\s+(informatique|reseaux?|it|logicielle?s?|applicative|systemes?)\b)"
+                r"|\bmecanicien|\belectromecanici|\belectricien"), ELEC),
+    (re.compile(r"\b(info)?graphiste|\bgraphic designer|\bdesigner graphique|\bmotion design"), MKT),
+]
+
+
+def title_rule(title) -> str | None:
+    """Class forced by a clear job title (TITLE_RULES), else None."""
+    if not isinstance(title, str):
+        return None
+    t = normalize(title)
+    return next((cls for pattern, cls in TITLE_RULES if pattern.search(t)), None)
+
+
+def weak_label(source: str | None, site_category: str | None, title: str | None = None) -> str | None:
     """Weak label of an offer from its `site_category` (possibly several joined with " | ").
 
     Rule when an offer has several categories:
@@ -272,7 +293,11 @@ def weak_label(source: str | None, site_category: str | None) -> str | None:
       2. ignore "autre" if at least one specific class is present;
       3. take the most frequent class; on a tie, the one whose category comes first on the site.
     Returns None when nothing can be mapped (the offer is left out of training / sent to manual check).
+    If `title` is given and matches a TITLE_RULES pattern, that class wins over the site category.
     """
+    forced = title_rule(title)
+    if forced:
+        return forced
     if not isinstance(source, str) or not isinstance(site_category, str) or not site_category.strip():
         return None  # None, or NaN from pandas (empty CSV cell)
     classes = [c for c in (map_category(source, part) for part in site_category.split("|")) if c]

@@ -13,7 +13,7 @@
 - [x] **A** — Tanitjobs scraper (Selenium not needed)
 - [x] **A** — Cross-site deduplication + scheduler (auto-refresh every few hours)
 - [x] **B** — Manual check of ~200 labels
-- [ ] **B** — EDA notebook (offers per class/site/city, text length…)
+- [x] **B** — EDA notebook (offers per class/site/city, text length…)
 - [ ] **B** — Train & compare TF-IDF + LogReg / Naive Bayes / RF / XGBoost
 - [x] **B** — Evaluation: macro F1, confusion matrix, error analysis
 
