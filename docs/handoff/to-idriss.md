@@ -157,3 +157,11 @@ Never delete or renumber items.
   `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKtms0KW2sOVQvSVQoX4NdOtfjss8qtm2H9Ntj+mCrVa tandhim: job-search-portal deploy key (read-only)`
   (This is only the public half; the private key stays on the server.)
   → done 2026-11-30: added by Idriss (I14); the server cloned the repo with it.
+- [ ] **F20** 2026-11-30 — **FYI: the portal is online** (private, Tailscale): **https://jobsearch.tail09ac93.ts.net**
+  (Fares can share the machine `jobsearch` with you in the Tailscale console if you want to open it).
+  Runs on Fares's home server (Docker; `deploy/README.md`): scheduler (full 03:00, quick 09/15/21), nightly DB backup,
+  code updates from `main` applied at night (05:00–07:00) with automatic rollback.
+  **New model**: just send the file to Fares as before; when he puts it in `models\classifier.joblib` on his PC, a
+  Windows task uploads it, the server **tests it in the portal image** (load + predict) before installing it, keeps the
+  previous one, and re-classifies every offer within ~30 min. A broken file is refused.
+  Server DB now: 3 931 offers (Keejob has 33 new offers since the first scrape).
