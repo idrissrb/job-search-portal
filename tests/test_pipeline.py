@@ -27,6 +27,7 @@ def fake_model(monkeypatch):
     """predict() -> ("finance_compta", 0.9) with a model called "v1" (changeable through state)."""
     state = {"version": "v1", "domain": "finance_compta"}
     monkeypatch.setattr(pipeline.ml, "predict", lambda title, description=None: (state["domain"], 0.9))
+    monkeypatch.delattr(pipeline.ml, "predict_top2", raising=False)  # tests never load the real model
     monkeypatch.setattr(pipeline.ml, "model_version", lambda: state["version"])
     return state
 
@@ -149,3 +150,17 @@ def test_main_exit_codes_and_log_file(fake_model, monkeypatch, tmp_path):
         assert pipeline.main(args + ["--sources", "keejob"]) == pipeline.ALREADY_RUNNING
     finally:
         lock.release()
+
+
+def test_secondary_domain_from_predict_top2(conn, fake_model, monkeypatch):
+    # before B adds predict_top2(): no secondary domain
+    pipeline.store_offers(conn, [offer(1)])
+    assert conn.execute("SELECT secondary_domain FROM offers").fetchone()[0] is None
+    # with predict_top2() (contract v3.2): both domains are stored
+    monkeypatch.setattr(pipeline.ml, "predict_top2",
+                        lambda title, description=None: ("elec_meca", 0.48, "industrie_production", 0.31),
+                        raising=False)
+    fake_model["version"] = "v2"
+    assert pipeline.reclassify(conn) == 1
+    row = conn.execute("SELECT * FROM offers WHERE id = 'fake:1'").fetchone()
+    assert (row["predicted_domain"], row["secondary_domain"], row["secondary_confidence"]) ==         ("elec_meca", "industrie_production", 0.31)
