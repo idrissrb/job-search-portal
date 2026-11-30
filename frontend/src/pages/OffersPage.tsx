@@ -1,8 +1,11 @@
-import { SearchX, SlidersHorizontal, TriangleAlert } from 'lucide-react'
+import { SearchX, TriangleAlert } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { api, type SortOrder } from '../api/client'
-import type { FilterOptions, Meta, OfferPage, Option } from '../api/types'
+import type { FilterOptions, Meta, OfferPage } from '../api/types'
+import ActiveFilters from '../components/ActiveFilters'
+import FiltersPanel from '../components/FiltersPanel'
+import MobileFilters from '../components/MobileFilters'
 import OfferCard from '../components/OfferCard'
 import OfferCardSkeleton from '../components/OfferCardSkeleton'
 import Pagination from '../components/Pagination'
@@ -69,17 +72,9 @@ export default function OffersPage() {
       <SearchBand options={options} />
 
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[250px_1fr]">
-        <aside className="space-y-8">
+        <aside className="hidden space-y-8 lg:block">
           <PromoCard total={meta?.visible_offers} />
-          <div>
-            <h2 className="flex items-center justify-between text-lg font-semibold">
-              Filtres <SlidersHorizontal size={18} aria-hidden />
-            </h2>
-            <FilterGroup title="Type de contrat" options={options?.contracts} />
-            <FilterGroup title="Mode de travail" options={options?.work_modes} />
-            <FilterGroup title="Niveau d'études" options={options?.education_levels} />
-            <FilterGroup title="Site" options={options?.sources.map((s) => ({ ...s, value: s.label ?? s.value }))} />
-          </div>
+          <FiltersPanel options={options} />
         </aside>
 
         <section ref={resultsTop} aria-labelledby="offers-title" className="scroll-mt-4">
@@ -90,8 +85,10 @@ export default function OffersPage() {
                 {result ? numberFormat.format(result.total) : '…'}
               </span>
             </h1>
+            <div className="flex items-center gap-2">
+            <MobileFilters options={options} total={result?.total} />
             <label className="flex items-center gap-2 text-sm text-muted">
-              Trier par :
+              <span className="hidden sm:inline">Trier par :</span>
               <select
                 value={sort}
                 onChange={(e) => update({ sort: e.target.value as SortOrder })}
@@ -104,7 +101,10 @@ export default function OffersPage() {
                 ))}
               </select>
             </label>
+            </div>
           </div>
+
+          <ActiveFilters options={options} />
 
           {error ? (
             <Message icon={TriangleAlert} title="Le serveur ne répond pas" text={error}>
@@ -180,25 +180,5 @@ function PromoCard({ total }: { total?: number }) {
         Voir les statistiques
       </Link>
     </div>
-  )
-}
-
-/** Left filters — wired in step 5b. */
-function FilterGroup({ title, options }: { title: string; options?: Option[] }) {
-  return (
-    <fieldset className="mt-5">
-      <legend className="mb-2 text-sm text-muted">{title}</legend>
-      <ul className="space-y-2">
-        {(options ?? []).slice(0, 6).map((o) => (
-          <li key={o.value}>
-            <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium">
-              <input type="checkbox" className="size-4 rounded accent-ink" />
-              <span className="flex-1">{o.value}</span>
-              <span className="text-xs text-muted">{numberFormat.format(o.count)}</span>
-            </label>
-          </li>
-        ))}
-      </ul>
-    </fieldset>
   )
 }
