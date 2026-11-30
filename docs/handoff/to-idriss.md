@@ -109,7 +109,7 @@ Never delete or renumber items.
   `uvicorn` now listed as direct; only new packages added, nothing upgraded, `pip check` OK).
   After merging, please run `pip install -r requirements.txt`. Node.js is only needed if you work on `frontend/`.
   → done 2026-11-29: reviewed and agreed, PR #47 merged. `pip install -r requirements.txt` done, `pip check` OK, 76 tests pass.
-- [ ] **F16** 2026-11-30 — **Proposal: a secondary domain** (answer with an item; needs your agreement — contract change).
+- [x] **F16** 2026-11-30 — **Proposal: a secondary domain** (answer with an item; needs your agreement — contract change).
   Many offers really belong to two domains ("Commercial technique en solutions informatiques" = `commercial_vente` +
   `info_telecom`; "Technicien de maintenance électromécanique" = `elec_meca` + `industrie_production`, your weakest pair
   on the gold set: F1 0.54 / 0.65). Today the contract forces one class. Proposal, without going full multi-label:
@@ -123,3 +123,4 @@ Never delete or renumber items.
      portal, and let the domain filter also match `secondary_domain`.
   If you agree, I prepare the contract PR (v3.2) for your review. If you prefer to keep one class, tell me and we
   just mention the limitation in the report (Evaluation / possible improvements).
+  → done 2026-11-30: **agreed**, see I12 (threshold 0.25, numbers on the 200 gold offers).
