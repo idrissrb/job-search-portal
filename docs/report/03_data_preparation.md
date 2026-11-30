@@ -24,9 +24,11 @@
 
 ## 2. Nettoyage du texte (`src/ml/preprocess.py`)
 
-Nettoyage à la source par les scrapers (Fares) : HTML → texte, valeurs vides → NULL, correction des
-descriptions coupées et des titres entièrement en arabe pris pour des valeurs vides (bug repéré par Idriss
-pendant la vérification des données, `insights.md` point 22).
+Nettoyage à la source par les scrapers (Fares) : HTML → texte (retours à la ligne gardés), valeurs vides et
+mentions sans contenu (« Entreprise Anonyme », « Confidentiel », « - ») → NULL, conversion vers les **valeurs fixes
+du contrat** (types de contrat, tranches d'expérience, niveaux d'études, 24 gouvernorats + « Étranger », dates au
+format `AAAA-MM-JJ`), correction des descriptions coupées et des titres entièrement en arabe pris pour des valeurs
+vides (bug repéré par Idriss pendant la vérification des données, `insights.md` point 22).
 
 Nettoyage pour le modèle, dans l'ordre :
 1. **Normalisation Unicode** (NFKC), minuscules, ligatures (œ → oe, æ → ae), accents retirés.
@@ -94,8 +96,12 @@ Certaines catégories mélangent deux domaines. Un **titre clair** l'emporte alo
 - **Doublons** : `train.mark_duplicates()` appelle la **même fonction que le pipeline du portail**
   (`src/db.py::recompute_duplicates`, sur une base SQLite en mémoire). Il n'existe donc **qu'une seule
   implémentation** de la règle, partagée par l'entraînement, l'EDA et le portail. Règle v3.2.1 : même entreprise,
-  même titre nettoyé, dates à 30 jours maximum, même gouvernorat (ou inconnu) ; l'offre collectée en premier est
-  l'originale. Résultat : **131 copies** retirées.
+  même titre nettoyé (sans « (H/F) », sans le « | Ville » que Tanitjobs ajoute ; `+` et `#` gardés : « C++ » ≠ « C# »),
+  dates à 30 jours maximum, même gouvernorat (ou inconnu) ; l'offre collectée en premier est l'originale.
+  Résultat : **131 copies** retirées.
+- **Pourquoi la règle a changé** (v3 → v3.2.1) : la règle exacte (même titre, même date) ratait **toutes** les paires
+  Keejob/Tanitjobs (16 trouvées à la main : titres différents, dates à 1-3 semaines d'écart), et sans la condition sur
+  le gouvernorat, **21 annonces pour deux villes différentes** auraient été fusionnées (`insights.md` point 18).
 - Les règles du contrat (v1 → v3.2.1) ont été discutées et validées par les deux membres via le dépôt
   (`docs/handoff/`, revue de chaque pull request touchant le contrat).
 

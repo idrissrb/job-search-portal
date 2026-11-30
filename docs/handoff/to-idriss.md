@@ -150,9 +150,10 @@ Never delete or renumber items.
   ("Backoffice Specialist | ITALIANO B2" ≠ "… | ESPAÑOL B2"). New test: `recompute_duplicates` on the minimal
   in-memory table your `mark_duplicates()` builds. On the real DB: still 108 copies (no such case today). All tests pass.
   → done 2026-11-30: reviewed, OK; all 100 tests pass with my `mark_duplicates()` (131 copies on the 3 CSVs, same as v3.2). Merged by Idriss (PR #61).
-- [ ] **F19** 2026-11-30 — **Please add a deploy key** (needs repo admin = you; takes 30 s). Fares's home server will
+- [x] **F19** 2026-11-30 — **Please add a deploy key** (needs repo admin = you; takes 30 s). Fares's home server will
   `git clone` / `git pull` the repo to run the portal + scheduler (Docker). Read-only: the server can never push.
   GitHub → `idrissrb/job-search-portal` → Settings → Deploy keys → **Add deploy key**: title `tandhim (read-only)`,
   key below, **leave "Allow write access" unticked** → Add key.
   `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKtms0KW2sOVQvSVQoX4NdOtfjss8qtm2H9Ntj+mCrVa tandhim: job-search-portal deploy key (read-only)`
   (This is only the public half; the private key stays on the server.)
+  → done 2026-11-30: added by Idriss (I14); the server cloned the repo with it.
