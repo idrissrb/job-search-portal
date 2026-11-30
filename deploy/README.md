@@ -61,10 +61,20 @@ tail -f data/logs/pipeline.log data/logs/scheduler.log   # runs du pipeline
 docker stats --no-stream                                 # mémoire / CPU de tous les conteneurs
 ```
 
-**Mettre à jour** (après un merge sur `main`) :
+**Mises à jour, sauvegardes : automatiques** (`deploy/cron.sh`, lancé par cron toutes les 15 min, heure de Tunis) :
+- un commit sur `main` est repéré tout de suite mais **appliqué la nuit, entre 5 h et 7 h** (après le run complet de
+  3 h, jamais pendant un run) : construire l'image est lourd pour ce petit serveur et a ralenti Tandhim une fois ;
+- si la construction échoue, la version en ligne reste ; si le portail n'est pas en bonne santé après la mise à jour,
+  retour automatique à l'image précédente (ce commit n'est plus retenté, il faut pousser une correction) ;
+- **sauvegarde** de la base chaque nuit vers 2 h (`data/backups/jobs-AAAAMMJJ.db.gz`, les 7 dernières gardées) ;
+- journal : `data/logs/cron.log`. Appliquer une mise à jour tout de suite : `sh deploy/cron.sh --update-now`.
+
+Installation de la ligne cron (une fois, sans toucher aux autres lignes, ex. le watchdog de la caméra) :
 ```bash
-cd ~/jobsearch && git pull && docker compose -f deploy/compose.yaml up -d --build
+( crontab -l 2>/dev/null | grep -v jobsearch/deploy/cron.sh; echo "*/15 * * * * /bin/sh /home/fares/jobsearch/deploy/cron.sh >/dev/null 2>&1" ) | crontab -
 ```
+Restaurer une sauvegarde : `docker compose -f deploy/compose.yaml stop scheduler portal`, puis
+`gunzip -c data/backups/jobs-AAAAMMJJ.db.gz > data/jobs.db`, puis `docker compose -f deploy/compose.yaml up -d`.
 
 **Nouveau modèle d'Idriss** : Fares le met dans `models\classifier.joblib` sur son PC, **c'est tout**. Une tâche
 planifiée Windows (`deploy/sync-model.ps1`, à l'ouverture de session et toutes les 30 min) compare son empreinte
@@ -73,7 +83,8 @@ SHA-256 avec celle du serveur ; si elle diffère, elle l'envoie, et `deploy/inst
 `classifier.joblib.prev`) et lance un run rapide qui reclasse toutes les offres. Un fichier cassé est refusé et le
 modèle actuel reste en place. Journaux : `%LOCALAPPDATA%\jobsearch\sync-model.log` (PC) et
 `data/logs/model-install.log` (serveur). Installer la tâche une fois :
-`powershell -ExecutionPolicy Bypass -File deployegister-sync-model.ps1`.
+`powershell -ExecutionPolicy Bypass -File deploy
+egister-sync-model.ps1`.
 Revenir au modèle précédent : `cp models/classifier.joblib.prev models/classifier.joblib` sur le serveur.
 
 **Arrêter / relancer** (seulement ce projet) :

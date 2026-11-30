@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 NEW=models/classifier.joblib.new
 LOG=data/logs/model-install.log
 mkdir -p data/logs
-log() { echo "$(date '+%Y-%m-%dT%H:%M:%S') $*" | tee -a "$LOG"; }
+log() { echo "$(TZ=Africa/Tunis date '+%Y-%m-%dT%H:%M:%S') $*" | tee -a "$LOG"; }
 
 expected="${1:-}"
 [ -f "$NEW" ] || { log "ERROR: $NEW not found"; exit 1; }
