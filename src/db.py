@@ -180,29 +180,34 @@ _GENDER_MARK = re.compile(r"\(\s*[hf]\s*/\s*[fh]\s*(?:/\s*x\s*)?\)|\b[hf]\s*/\s*
 
 
 def normalize(text: str | None) -> str | None:
-    """Lowercase, remove accents, punctuation and extra spaces (used by the duplicate rule)."""
+    """Lowercase, remove accents, punctuation and extra spaces (used by the duplicate rule and portal search).
+
+    "+" and "#" are kept: "Développeur C++" and "Développeur C#" are different jobs.
+    """
     if text is None:
         return None
     text = unicodedata.normalize("NFKD", text)
     text = "".join(ch for ch in text if not unicodedata.combining(ch))
-    text = re.sub(r"[^\w]+", " ", text.lower())
+    text = re.sub(r"[^\w+#]+", " ", text.lower())
     text = re.sub(r"\s+", " ", text).strip()
     return text or None
 
 
-def normalize_title(title: str | None) -> str | None:
-    """Title for the duplicate rule: without the gender mark "(H/F)" and a trailing " | <place>" (Tanitjobs)."""
+def normalize_title(title: str | None, source: str | None = None) -> str | None:
+    """Title for the duplicate rule: without the gender mark "(H/F)", and for Tanitjobs without the trailing
+    " | <place>" it adds. Other known sites keep it: on Keejob it can be a language ("Backoffice | ITALIANO B2").
+    Unknown source (None / ""): removed, as before v3.2.1."""
     if title is None:
         return None
-    if " | " in title:
+    if source in (None, "", "tanitjobs") and " | " in title:
         head = title.rsplit(" | ", 1)[0]
         title = head if normalize(head) else title
     return normalize(_GENDER_MARK.sub(" ", title))
 
 
-def duplicate_key(title: str | None, company: str | None) -> tuple | None:
+def duplicate_key(title: str | None, company: str | None, source: str | None = None) -> tuple | None:
     """(company, title) key of the contract duplicate rule, or None when it can never be a duplicate."""
-    key = (normalize(company), normalize_title(title))
+    key = (normalize(company), normalize_title(title, source))
     return None if None in key else key
 
 
@@ -228,14 +233,14 @@ def recompute_duplicates(conn: sqlite3.Connection) -> int:
     Does not commit.
     """
     rows = conn.execute(
-        "SELECT id, title, company, governorate, date_posted, duplicate_of FROM offers ORDER BY scraped_at, id"
+        "SELECT id, source, title, company, governorate, date_posted, duplicate_of FROM offers ORDER BY scraped_at, id"
     ).fetchall()
     # key -> originals with this key: {"id", "date_posted", "governorate"}. An original with an unknown
     # governorate takes the one of its first copy, so it cannot gather the ads of two different cities.
     originals: dict[tuple, list[dict]] = {}
     changes, copies = [], 0
     for row in rows:
-        key = duplicate_key(row["title"], row["company"])
+        key = duplicate_key(row["title"], row["company"], row["source"])
         original = None
         if key is not None and row["date_posted"]:
             group = originals.setdefault(key, [])

@@ -81,7 +81,9 @@ def test_normalize():
     assert db.normalize("  Développeur   PYTHON ") == "developpeur python"
     assert db.normalize("   ") is None
     assert db.duplicate_key("Dev", None) is None
-    assert db.normalize_title("Chargé(e) de recouvrement (H/F) | Ariana") == "charge e de recouvrement"
+    assert db.normalize_title("Chargé(e) de recouvrement (H/F) | Ariana", "tanitjobs") == "charge e de recouvrement"
+    assert db.normalize_title("Backoffice Specialist | ITALIANO B2", "keejob") == "backoffice specialist italiano b2"
+    assert db.normalize("Développeur C++") != db.normalize("Développeur C#")
     assert db.normalize_title("HRBP H/F") == "hrbp" and db.normalize_title("Chef/Fille") == "chef fille"
 
 
@@ -169,3 +171,25 @@ def test_duplicates_same_ad_for_two_cities_are_two_jobs(conn):
     assert db.recompute_duplicates(conn) == 1
     assert get(conn, "tanitjobs:1")["duplicate_of"] == "keejob:3"  # the original now "is" in Gabès
     assert get(conn, "tanitjobs:2")["duplicate_of"] is None        # Radès: another job
+
+
+def test_duplicates_keejob_suffix_is_kept(conn):
+    """On Keejob the part after " | " can be a language: two different jobs at the same call centre."""
+    db.upsert_offer(conn, make_offer(id="keejob:1", title="Backoffice Specialist | ITALIANO B2", company="CC"))
+    db.upsert_offer(conn, make_offer(id="keejob:2", title="Backoffice Specialist | ESPAÑOL B2", company="CC"))
+    db.upsert_offer(conn, make_offer(id="keejob:3", title="Développeur C++", company="Dev"))
+    db.upsert_offer(conn, make_offer(id="keejob:4", title="Développeur C#", company="Dev"))
+    assert db.recompute_duplicates(conn) == 0
+
+
+def test_recompute_duplicates_on_a_minimal_table():
+    """Idriss's train.mark_duplicates() fills only these columns of an in-memory DB (handoff I13)."""
+    conn = db.connect(":memory:")
+    cols = "id, source, url, title, company, governorate, date_posted, scraped_at, last_seen_at"
+    conn.executemany(f"INSERT INTO offers ({cols}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", [
+        ("keejob:1", "keejob", "", "Comptable", "Acme", "Sousse", "2026-11-20", "2026-11-20", "2026-11-20"),
+        ("tanitjobs:2", "tanitjobs", "", "Comptable (H/F) | Sousse", "ACME", None, "2026-11-25", "2026-11-25",
+         "2026-11-25"),
+    ])
+    assert db.recompute_duplicates(conn) == 1
+    assert conn.execute("SELECT duplicate_of FROM offers WHERE id = 'tanitjobs:2'").fetchone()[0] == "keejob:1"

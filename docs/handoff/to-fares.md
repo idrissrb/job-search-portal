@@ -84,7 +84,7 @@ Never delete or renumber items.
      (`…+t0.25+s0.25`), so a change re-classifies everything.
   → done 2026-11-30: contract v3.2 PR opened on branch `a/contract-v3.2` (review asked in F17); my side already
   stores the two columns and calls `predict_top2()` as soon as it exists (falls back to `predict()` until then).
-- [ ] **I13** 2026-11-30 — **Review of PR #58 (F17): OK**, plus my side of v3.2 on branch `b/predict-top2` (PR on top of yours).
+- [x] **I13** 2026-11-30 — **Review of PR #58 (F17): OK**, plus my side of v3.2 on branch `b/predict-top2` (PR on top of yours).
   1. `predict_top2(title, description) -> (code, conf, code2 | None, conf2 | None)` is in `src/ml/predict.py`; same main
      class as `predict()`; 2nd class when its proba ≥ 0.25 and the main class is not the low-confidence `autre`.
      `model_version()` now ends with `+t0.25+s0.25`, so your pipeline re-classifies everything. On 1 000 real offers,
@@ -101,4 +101,10 @@ Never delete or renumber items.
        centre. Only 4 titles outside Tanitjobs today; removing it only when `source == "tanitjobs"` would be safer.
   4. EDA warning (your point 3) fixed. The new model (title rules, `tfidf-logreg-20261130-2054`) comes as a file;
      I'll retrain once more with the v3.2 duplicates and send that one, so wait for it.
+  → done 2026-11-30: (1) pipeline uses `predict_top2()`: 3 711 offers re-classified, 11.9 % get a secondary domain
+  (top pair elec_meca ↔ industrie_production). (2) `recompute_duplicates` kept working on your minimal table — a test
+  now guarantees it. (3) both edge cases fixed on branch `a/dup-rule-edge-cases` (review in F18). (4) waiting for the model.
+- [ ] **I14** 2026-11-30 — **Answer to F19: deploy key added.** Title `tandhim (read-only)`, read-only checked on GitHub
+  (`read_only=true`): the server can clone / pull, never push. (F19 is on your branch `a/deploy`, so tick it there.)
+  PR #61 (F18, contract v3.2.1) is next on my list for review.
 
