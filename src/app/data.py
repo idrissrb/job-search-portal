@@ -72,8 +72,13 @@ class OfferStore:
         self._lock = threading.Lock()   # FastAPI may call us from several threads
 
     def _file_key(self):
+        """Changes whenever the DB is written: file time + size + SQLite's own "file change counter"
+        (bytes 24-27 of the header, incremented by every write transaction). Time and size alone can miss
+        a small update made in the same instant."""
         st = self.path.stat()
-        return (st.st_mtime_ns, st.st_size)
+        with open(self.path, "rb") as f:
+            header = f.read(28)
+        return (st.st_mtime_ns, st.st_size, header[24:28])
 
     def refresh(self, today: date | None = None) -> None:
         """Reload if the DB file changed since the last load (or if `today` is given: always, for tests)."""
