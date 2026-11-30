@@ -104,4 +104,7 @@ Never delete or renumber items.
   → done 2026-11-30: (1) pipeline uses `predict_top2()`: 3 711 offers re-classified, 11.9 % get a secondary domain
   (top pair elec_meca ↔ industrie_production). (2) `recompute_duplicates` kept working on your minimal table — a test
   now guarantees it. (3) both edge cases fixed on branch `a/dup-rule-edge-cases` (review in F18). (4) waiting for the model.
+- [ ] **I14** 2026-11-30 — **Answer to F19: deploy key added.** Title `tandhim (read-only)`, read-only checked on GitHub
+  (`read_only=true`): the server can clone / pull, never push. (F19 is on your branch `a/deploy`, so tick it there.)
+  PR #61 (F18, contract v3.2.1) is next on my list for review.
 

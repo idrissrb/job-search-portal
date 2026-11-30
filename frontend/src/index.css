@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   Theme: clean "job board" style — black top bar and search band,
+   white page, rounded white cards holding a pastel block whose colour
+   depends on the job domain (see src/domains.ts), outlined pill tags,
+   black pill buttons. Defined once, used through Tailwind classes.
+   ------------------------------------------------------------------ */
+@theme {
+  --color-ink: #111111;          /* top bar, buttons, main text */
+  --color-ink-soft: #2a2a2a;     /* fields on the black band */
+  --color-page: #ffffff;
+  --color-surface: #f6f6f4;      /* light panels */
+  --color-line: #e6e6e3;         /* card and separator borders */
+  --color-muted: #6b6b68;        /* secondary text */
+  --color-accent: #8ec5ff;       /* light blue: active filters, links on dark */
+
+  --font-sans: 'Plus Jakarta Sans Variable', 'Segoe UI', system-ui, sans-serif;
+
+  --radius-card: 1.5rem;
+  --radius-block: 1.15rem;
+}
+
+html {
+  color-scheme: light; /* this design is light only */
+}
+
+body {
+  @apply bg-page font-sans text-ink antialiased;
+}
+
+/* Keyboard focus always visible (accessibility) */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

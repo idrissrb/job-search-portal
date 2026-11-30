@@ -14,12 +14,12 @@
 - [x] **A** — Cross-site deduplication + scheduler (auto-refresh every few hours)
 - [x] **B** — Manual check of ~200 labels
 - [x] **B** — EDA notebook (offers per class/site/city, text length…)
-- [ ] **B** — Train & compare TF-IDF + LogReg / Naive Bayes / RF / XGBoost
+- [x] **B** — Train & compare TF-IDF + LogReg / Naive Bayes / RF / XGBoost
 - [x] **B** — Evaluation: macro F1, confusion matrix, error analysis
 
 ## Week 3
-- [ ] **A** — Portal (FastAPI API + React/Vite/TypeScript/Tailwind): search, filters (domain, city, contract,
+- [x] **A** — Portal (FastAPI API + React/Vite/TypeScript/Tailwind): search, filters (domain, city, contract,
   source, date, experience, education, work mode, salary shown), stats, links
-- [ ] **B** — Save best model to `models/classifier.joblib`, real `predict()`
+- [x] **B** — Save best model to `models/classifier.joblib`, real `predict()`
 - [ ] **B** — (bonus) CamemBERT fine-tuning on Colab
 - [ ] **Both** — CRISP-DM report, slides, demo rehearsal

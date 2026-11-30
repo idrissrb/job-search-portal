@@ -1,5 +1,5 @@
 {
-  "n_train": 7849,
+  "n_train": 7765,
   "n_gold": 200,
   "results": {
     "site_category": {
@@ -15,24 +15,28 @@
       "accuracy": 0.655
     },
     "logreg": {
-      "macro_f1": 0.782,
-      "accuracy": 0.785
+      "macro_f1": 0.787,
+      "accuracy": 0.79
     },
     "nb": {
-      "macro_f1": 0.754,
-      "accuracy": 0.765
+      "macro_f1": 0.753,
+      "accuracy": 0.76
     },
     "rf": {
-      "macro_f1": 0.718,
-      "accuracy": 0.74
+      "macro_f1": 0.725,
+      "accuracy": 0.745
+    },
+    "xgb": {
+      "macro_f1": 0.714,
+      "accuracy": 0.735
     }
   },
   "best": "logreg",
   "per_class": {
     "admin_secretariat": {
-      "precision": 1.0,
+      "precision": 0.8333333333333334,
       "recall": 0.5,
-      "f1-score": 0.6666666666666666,
+      "f1-score": 0.625,
       "support": 10.0
     },
     "autre": {
@@ -48,9 +52,9 @@
       "support": 11.0
     },
     "commercial_vente": {
-      "precision": 0.65,
-      "recall": 0.65,
-      "f1-score": 0.65,
+      "precision": 0.6086956521739131,
+      "recall": 0.7,
+      "f1-score": 0.6511627906976745,
       "support": 20.0
     },
     "elec_meca": {
@@ -66,9 +70,9 @@
       "support": 8.0
     },
     "finance_compta": {
-      "precision": 0.8636363636363636,
-      "recall": 0.8260869565217391,
-      "f1-score": 0.8444444444444444,
+      "precision": 0.8695652173913043,
+      "recall": 0.8695652173913043,
+      "f1-score": 0.8695652173913043,
       "support": 23.0
     },
     "hotellerie_tourisme": {
@@ -103,8 +107,8 @@
     },
     "rh": {
       "precision": 1.0,
-      "recall": 0.8181818181818182,
-      "f1-score": 0.9,
+      "recall": 0.9090909090909091,
+      "f1-score": 0.9523809523809523,
       "support": 11.0
     },
     "sante_pharma": {
@@ -114,22 +118,22 @@
       "support": 7.0
     },
     "service_client": {
-      "precision": 0.8260869565217391,
-      "recall": 0.95,
-      "f1-score": 0.8837209302325582,
+      "precision": 1.0,
+      "recall": 0.85,
+      "f1-score": 0.918918918918919,
       "support": 20.0
     },
-    "accuracy": 0.785,
+    "accuracy": 0.79,
     "macro avg": {
-      "precision": 0.8143167460558765,
-      "recall": 0.7799462011418533,
-      "f1-score": 0.7817220769649007,
+      "precision": 0.8124414715719064,
+      "recall": 0.7855720245937636,
+      "f1-score": 0.7865351328345794,
       "support": 200.0
     },
     "weighted avg": {
-      "precision": 0.805913917604135,
-      "recall": 0.785,
-      "f1-score": 0.7849858034968983,
+      "precision": 0.8115232720178372,
+      "recall": 0.79,
+      "f1-score": 0.7923083893718098,
       "support": 200.0
     }
   }
