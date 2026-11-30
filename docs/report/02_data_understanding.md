@@ -13,11 +13,12 @@
 | Site | Méthode (résumé — détails dans la partie de Fares) | Offres | Période |
 |---|---|---|---|
 | **Tanitjobs** | liste `/jobs/?page=N` + données JSON-LD `JobPosting` de chaque offre | 2 799 | offres en ligne le 2026-11-29 |
-| **Keejob** | fichier `llms-full.txt` (une ligne par offre) + version Markdown de chaque offre | 884 | offres en ligne le 2026-11-29 |
-| **Farojob** | liste `/jobs/page/N/` + page de l'offre ; **archive** (arrêtée volontairement à 4 565 offres) pour l'entraînement | 4 565 | 2019-06 → 2026-11 |
+| **Keejob** | fichier `llms-full.txt` (une ligne par offre) + version Markdown de chaque offre + les 35 pages catégories (le champ « Métiers » d'une offre ne donne souvent que des métiers précis, pas sa catégorie) | 884 | offres en ligne le 2026-11-29 |
+| **Farojob** | liste `/jobs/page/N/` + page de l'offre ; **archive** (arrêtée volontairement à 4 565 offres) pour l'entraînement ; le portail ne garde que les 90 derniers jours (28 offres) | 4 565 | 2019-06 → 2026-11 |
 | **Total** | | **8 248** | |
 
-- Collecte respectueuse : `robots.txt` lu et respecté, 1,5 s entre deux requêtes, aucune requête en parallèle.
+- Collecte respectueuse : `robots.txt` lu et respecté, 1,5 s entre deux requêtes, jamais deux requêtes en parallèle
+  sur un même site, User-Agent normal, aucun cookie gardé (cf. `insights.md` points 3, 23, 34).
 - Format commun défini dans le **contrat de données** (`docs/DATA_CONTRACT.md`) : les mêmes colonnes pour les
   3 sites (titre, entreprise, gouvernorat, contrat, expérience, catégorie du site, description, dates…). Les CSV bruts
   (`data/raw/<site>.csv`) servent à l'entraînement ; la base SQLite `data/jobs.db` sert au portail.

@@ -3,14 +3,15 @@
 > Réserve de points montrant notre démarche d'analyse, classés par phase CRISP-DM. Chaque point : le constat,
 > les chiffres, la source (pour le retrouver) et ce qu'il montre. **[A]** = partie Fares (collecte, pipeline,
 > portail), **[B]** = partie Idriss (modèle) — on peut citer un point [B], mais c'est Idriss qui le détaille.
-> Chiffres du 2026-11-29/30. ⭐ = sélection proposée pour la présentation.
+> Chiffres du 2026-11-29/30 (valeurs [B] mises à jour avec le modèle final, handoff I15). ⭐ = sélection proposée pour la présentation.
 
 ---
 
 ## 1. Business Understanding
 
 1. ⭐ **Le ML est justifié par les données.** Sur 200 offres vérifiées à la main, la catégorie du site (traduite
-   dans nos 15 domaines) n'est juste que dans **62,6 %** des cas. Le modèle atteint un macro F1 de **0,78**, contre
+   dans nos 15 domaines) n'est juste que dans **62,6 %** des cas. Le modèle final atteint un macro F1 de **0,787**
+   (exactitude 79,0 %), contre
    **0,58** pour les catégories des sites et **0,65** pour des règles par mots-clés. [B]
    *Source : `reports/gold_eval.json`.* → Le modèle fait mieux que les sites eux-mêmes : c'est la valeur ajoutée du projet.
 2. **Objectif de volume atteint avec des offres actuelles seulement** : **3 627 offres visibles** sur le portail
@@ -104,7 +105,7 @@
     domaine secondaire 0,25 : 2ᵉ domaine sur ~10 % des offres (à 0,20 il serait plus souvent faux qu'utile, à 0,30
     il n'apparaîtrait presque jamais). [B] *Source : handoff I12.*
 32. **Règles sur les titres** pour les catégories mélangées (« maintenance » → `elec_meca`, « graphic design » →
-    `marketing_comm`) : exactitude 76,0 % → **78,5 %**, macro F1 0,779 → 0,782. [B]
+    `marketing_comm`) : macro F1 0,779 → **0,787** (modèle final), F1 d'Électricité/Mécanique **0,54 → 0,80**. [B]
 33. **Figures d'EDA et matrices de confusion** prêtes : `reports/figures/eda_*.png`, `confusion_gold.png`,
     `confusion_test.png`. [B]
 
