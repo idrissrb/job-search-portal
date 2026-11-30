@@ -66,8 +66,15 @@ docker stats --no-stream                                 # mémoire / CPU de tou
 cd ~/jobsearch && git pull && docker compose -f deploy/compose.yaml up -d --build
 ```
 
-**Nouveau modèle d'Idriss** : copier le fichier dans `~/jobsearch/models/classifier.joblib`. Rien à redémarrer : le
-prochain run du scheduler voit la nouvelle version et reclasse toutes les offres.
+**Nouveau modèle d'Idriss** : Fares le met dans `models\classifier.joblib` sur son PC, **c'est tout**. Une tâche
+planifiée Windows (`deploy/sync-model.ps1`, à l'ouverture de session et toutes les 30 min) compare son empreinte
+SHA-256 avec celle du serveur ; si elle diffère, elle l'envoie, et `deploy/install-model.sh` sur le serveur
+**vérifie l'empreinte, teste le modèle dans l'image** (chargement + une prédiction), l'installe (l'ancien est gardé en
+`classifier.joblib.prev`) et lance un run rapide qui reclasse toutes les offres. Un fichier cassé est refusé et le
+modèle actuel reste en place. Journaux : `%LOCALAPPDATA%\jobsearch\sync-model.log` (PC) et
+`data/logs/model-install.log` (serveur). Installer la tâche une fois :
+`powershell -ExecutionPolicy Bypass -File deployegister-sync-model.ps1`.
+Revenir au modèle précédent : `cp models/classifier.joblib.prev models/classifier.joblib` sur le serveur.
 
 **Arrêter / relancer** (seulement ce projet) :
 ```bash
