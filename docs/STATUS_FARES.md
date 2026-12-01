@@ -2,12 +2,13 @@
 
 Résumé pour reprendre le travail dans une nouvelle session Claude Code (ou un autre compte).
 À lire avec `CLAUDE.md`, `docs/PLAN.md`, `docs/DATA_CONTRACT.md` et les deux boîtes `docs/handoff/`.
-Dernière mise à jour : 2026-11-29 (soir).
+Dernière mise à jour : 2026-12-01.
 
 ## ▶ Reprendre ici (session suivante)
 
-État au 2026-11-30 (nuit) : **le portail est déployé** sur le serveur maison `tandhim` :
-**https://jobsearch.tail09ac93.ts.net** (privé, tailnet). Projet Compose `jobsearch` dans `~/jobsearch` (sidecar
+État au 2026-12-01 : **le portail est déployé et public** sur le serveur maison `tandhim` :
+**https://jobsearch.tail09ac93.ts.net** (Tailscale Funnel, ouvert depuis le 2026-11-30 ; `noindex`, pas de
+référencement). Projet Compose `jobsearch` dans `~/jobsearch` (sidecar
 Tailscale `ts`, `portal`, `scheduler`), aucun port publié, limites mémoire/CPU. Détails : `deploy/README.md`.
 - **Automatique** : runs du scheduler (complet 03:00, rapides 09/15/21) ; `deploy/cron.sh` (cron, toutes les 15 min) :
   sauvegarde de la base vers 2 h (7 gardées), mises à jour du code **appliquées la nuit entre 5 h et 7 h** avec retour
@@ -18,9 +19,13 @@ Tailscale `ts`, `portal`, `scheduler`), aucun port publié, limites mémoire/CPU
   8 conteneurs de tandhim/messenger/camera intacts, `tailscale serve` du serveur inchangé, +150 Mo de RAM.
 
 Suite possible :
-1. **Rapport** : phase 6 écrite (`docs/report/06_deployment.md`, 2026-12-01) ; reste la présentation (issue #20 :
-   slides de la partie de Fares, points ⭐ de `insights.md` et de la phase 6) et la répétition de la démo avec Idriss.
-2. Le jour de la soutenance : activer Funnel (`deploy/README.md`, « Démo publique »), puis le couper.
+1. **Rapport** : les 6 phases sont écrites (phase 6 : `docs/report/06_deployment.md`, chiffres validés par Idriss, F21).
+2. **Présentation** (issues #17, #19, #20), en cours le 2026-12-01. Équipe de présentation à 3 :
+   - partie 1 : **introduction, contexte, objectif et motivation** (en préparation avec Fares) ;
+   - le ML : Idriss (#19) ;
+   - **le portail et le déploiement : Dhiya (Person C)**, 3ᵉ membre de l'équipe ;
+   - Fares choisit les points de `docs/report/insights.md` à garder (sélection ⭐ = proposition).
+   Puis la répétition de la démo à trois.
 3. Idriss réentraîne parfois : rien à faire, la synchronisation du modèle est automatique.
 
 **Lancer le portail en local :** `uvicorn src.app.api:app` (http://127.0.0.1:8000) ou `cd frontend && npm run dev`.
