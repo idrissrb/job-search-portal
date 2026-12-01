@@ -17,3 +17,5 @@ models/*.joblib
 !models/.gitkeep
 # deployment secrets (Tailscale auth key)
 deploy/.env
+# Understand-Anything knowledge graph (local, contains code excerpts)
+.ua/
