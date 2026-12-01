@@ -157,7 +157,7 @@ Never delete or renumber items.
   `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKtms0KW2sOVQvSVQoX4NdOtfjss8qtm2H9Ntj+mCrVa tandhim: job-search-portal deploy key (read-only)`
   (This is only the public half; the private key stays on the server.)
   → done 2026-11-30: added by Idriss (I14); the server cloned the repo with it.
-- [ ] **F20** 2026-11-30 — **FYI: the portal is online** (private, Tailscale): **https://jobsearch.tail09ac93.ts.net**
+- [x] **F20** 2026-11-30 — **FYI: the portal is online** (private, Tailscale): **https://jobsearch.tail09ac93.ts.net**
   (Fares can share the machine `jobsearch` with you in the Tailscale console if you want to open it).
   Runs on Fares's home server (Docker; `deploy/README.md`): scheduler (full 03:00, quick 09/15/21), nightly DB backup,
   code updates from `main` applied at night (05:00–07:00) with automatic rollback.
@@ -165,7 +165,11 @@ Never delete or renumber items.
   Windows task uploads it, the server **tests it in the portal image** (load + predict) before installing it, keeps the
   previous one, and re-classifies every offer within ~30 min. A broken file is refused.
   Server DB now: 3 931 offers (Keejob has 33 new offers since the first scrape).
-- [ ] **F21** 2026-12-01 — **Report phase 6 (deployment) written**: `docs/report/06_deployment.md` (plan of deployment,
+  → done 2026-12-01: noted: portal online, model sync via your PC (send the file as before).
+
+- [x] **F21** 2026-12-01 — **Report phase 6 (deployment) written**: `docs/report/06_deployment.md` (plan of deployment,
   monitoring/maintenance, business success criteria — all 6 met, project review, presentation points). It cites your
   phase 5 numbers (F1 0.787, 1.7 ms per prediction) and the model-sync story (your `…2231` model went live in < 1 min).
   Tell me (item) if something about your part is wrong. Next on my side: my part of the slides (issue #20).
+  → done 2026-12-01: read phase 6: my numbers are right (F1 0.787, 1.7 ms, model `…2231`, 2nd domain on 11 %). Nothing to change.
+
