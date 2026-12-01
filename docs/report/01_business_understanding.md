@@ -11,8 +11,9 @@
 ### 1.1 Contexte
 En Tunisie, les offres d'emploi sont dispersées sur plusieurs sites spécialisés (Tanitjobs, Keejob, Farojob),
 sur LinkedIn et dans des groupes Facebook. Chaque site a :
-- sa **propre liste de catégories** (≈ 145 catégories différentes au total sur les trois sites, cf.
-  `docs/research/site_categories.md`), souvent incohérentes entre elles : « Informatique / Multimédia »
+- sa **propre liste de catégories** (**169 catégories différentes** au total sur les trois sites : Keejob 35,
+  Farojob 65, Tanitjobs 69 ; l'étude initiale des pages de catégories, `docs/research/site_categories.md`, en
+  comptait 144, et 25 catégories Tanitjobs ne sont apparues qu'en scrapant les offres), souvent incohérentes entre elles : « Informatique / Multimédia »
   (Keejob), « Informatique » et « Technologie de l'information » (Tanitjobs), « Statistiques » (Farojob)… ;
 - ses propres formats (lieu, type de contrat, date de publication) ;
 - des offres **dupliquées** d'un site à l'autre.
@@ -148,7 +149,7 @@ Suivi : issues et tableau de projet GitHub (un ticket par tâche, assigné à A 
 ---
 
 ## Points clés pour la présentation (≈ 1,5 min, présentés par le 3ᵉ membre)
-1. **Le problème** : offres d'emploi dispersées sur 3+ sites, ≈ 145 catégories incohérentes, doublons.
+1. **Le problème** : offres d'emploi dispersées sur 3+ sites, 169 catégories incohérentes, doublons.
 2. **Notre solution** : un portail unique qui collecte, dédoublonne et **classe automatiquement** chaque offre dans 15 domaines.
 3. **Pour qui** : chercheurs d'emploi, étudiants (stages/PFE), établissements de formation.
 4. **Objectif ML** : classification de texte en 15 classes, objectif F1 macro ≥ 0,70.
