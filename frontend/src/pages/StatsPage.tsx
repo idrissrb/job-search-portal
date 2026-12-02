@@ -45,7 +45,7 @@ export default function StatsPage() {
           <TriangleAlert className="text-muted" aria-hidden /> Le serveur ne répond pas : {error}
         </div>
       ) : !stats ? (
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy>
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy>
           {Array.from({ length: 4 }, (_, i) => (
             <div key={i} className="h-32 animate-pulse rounded-card bg-surface" />
           ))}
@@ -80,7 +80,7 @@ function Content({ stats }: { stats: Stats }) {
   return (
     <div className="mt-8 space-y-6">
       {/* key numbers: a number reads better as a number than as a one-bar chart */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="relative overflow-hidden rounded-card bg-ink p-5 text-white">
           <div className="pointer-events-none absolute -top-14 -right-16 size-44 rounded-full bg-[#6b5cff] opacity-50 blur-3xl" aria-hidden />
           <p className="relative text-sm text-white/70">Offres visibles</p>
@@ -102,7 +102,7 @@ function Content({ stats }: { stats: Stats }) {
 
       <PerDayChart days={stats.per_day} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <RankedBars title="Par domaine" note="Domaine principal prédit par le modèle." items={domains} total={total} wideLabels />
         <div className="space-y-6">
           <RankedBars title="Par site d'origine" items={sources} total={total} />
