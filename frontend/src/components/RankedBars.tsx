@@ -59,7 +59,7 @@ export default function RankedBars({ title, note, items, total, wideLabels }: Pr
             </>
           )
           const layout = `grid w-full grid-cols-1 gap-1.5 rounded-xl px-2 py-2 text-left sm:items-center sm:gap-4 ${
-            wideLabels ? 'sm:grid-cols-[minmax(0,15.5rem)_1fr]' : 'sm:grid-cols-[minmax(0,11rem)_1fr]'
+            wideLabels ? 'sm:grid-cols-[minmax(0,15.5rem)_minmax(0,1fr)]' : 'sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]'
           }`
           return (
             <li key={item.key}>

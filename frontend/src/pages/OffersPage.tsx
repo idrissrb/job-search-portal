@@ -82,7 +82,9 @@ export default function OffersPage() {
     <>
       <SearchBand options={options} />
 
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[250px_1fr]">
+      {/* grid-cols-1 / minmax(0,1fr): a column never grows to fit a long unbroken text (otherwise the page
+          gets wider than the phone screen and the black band stops short when zooming out) */}
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[250px_minmax(0,1fr)]">
         <aside className="hidden space-y-8 lg:block">
           <PromoCard total={meta?.visible_offers} />
           <FiltersPanel options={options} />
@@ -137,7 +139,7 @@ export default function OffersPage() {
             </Message>
           ) : (
             <div
-              className={`grid gap-5 transition-opacity sm:grid-cols-2 xl:grid-cols-3 ${loading && result ? 'opacity-50' : ''}`}
+              className={`grid grid-cols-1 gap-5 transition-opacity sm:grid-cols-2 xl:grid-cols-3 ${loading && result ? 'opacity-50' : ''}`}
               aria-busy={loading}
             >
               {!result
