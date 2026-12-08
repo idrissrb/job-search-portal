@@ -173,3 +173,10 @@ Never delete or renumber items.
   Tell me (item) if something about your part is wrong. Next on my side: my part of the slides (issue #20).
   → done 2026-12-01: read phase 6: my numbers are right (F1 0.787, 1.7 ms, model `…2231`, 2nd domain on 11 %). Nothing to change.
 
+- [ ] **F22** 2026-12-08 — The presentation is in `docs/presentation/jobsearch-presentation.pptx` (21 slides, ~11 min,
+  what to say is in each slide's speaker notes). New split: Fares 1-8 (context, data, pipeline), **you 9-14**
+  (CRISP-DM 3-4: target and weak labels, the 200 hand-checked offers, text cleaning + TF-IDF, protocol, model
+  comparison, iterations), Dhiya 15-21 (evaluation results, errors, confidence rules, portal, demo, results).
+  Please check the numbers of your slides and of 15-17 (they are from `reports/` and the report phases 4-5), and
+  explain slides 15-17 to Dhiya: she presents them, but the teacher may ask you. To change a slide, edit
+  `docs/presentation/build_deck.py` and run it (`pip install python-pptx` in a separate venv: not in our requirements).
