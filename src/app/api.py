@@ -109,6 +109,10 @@ class Stats(Meta):
     per_day: list[DayCount]
     with_secondary_domain: int
     average_confidence: float | None
+    collected_total: int          # since the first collection, expired offers included
+    collected_since: str | None   # DATE of the first collection
+    collected_new: int            # offers found after that first day
+    duplicates_found: int
 
 
 # ---------------------------------------------------------------- app
