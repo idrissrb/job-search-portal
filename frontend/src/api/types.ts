@@ -83,4 +83,8 @@ export interface Stats extends Meta {
   per_day: DayCount[]
   with_secondary_domain: number
   average_confidence: number | null
+  collected_total: number
+  collected_since: string | null
+  collected_new: number
+  duplicates_found: number
 }

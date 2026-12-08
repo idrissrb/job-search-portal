@@ -100,6 +100,8 @@ function Content({ stats }: { stats: Stats }) {
         />
       </div>
 
+      <SinceLaunch stats={stats} />
+
       <PerDayChart days={stats.per_day} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -117,6 +119,37 @@ function Content({ stats }: { stats: Stats }) {
 
       <RankedBars title="Par gouvernorat" items={governorates} total={total} />
     </div>
+  )
+}
+
+const longDay = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+
+/** Everything collected since the first run, expired offers included (the tiles above count visible offers only). */
+function SinceLaunch({ stats }: { stats: Stats }) {
+  if (!stats.collected_since) return null
+  const since = longDay.format(new Date(`${stats.collected_since}T00:00:00`))
+  const items = [
+    { value: stats.collected_total, label: 'offres collectées au total' },
+    { value: stats.collected_new, label: 'nouvelles offres trouvées depuis la première collecte' },
+    { value: stats.duplicates_found, label: 'doublons repérés et masqués' },
+  ]
+  return (
+    <section className="rounded-card bg-surface p-5 sm:p-6" aria-labelledby="since-launch">
+      <h2 id="since-launch" className="text-lg font-semibold">
+        Depuis le lancement <span className="font-normal text-muted">· {since}</span>
+      </h2>
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {items.map((it, i) => (
+          <div key={it.label}>
+            <p className="text-3xl font-semibold tracking-tight">
+              {i === 1 ? '+' : ''}
+              {numberFormat.format(it.value)}
+            </p>
+            <p className="mt-1 text-sm text-muted">{it.label}</p>
+          </div>
+        ))}
+      </div>
+    </section>
   )
 }
 

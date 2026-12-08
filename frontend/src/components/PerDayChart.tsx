@@ -23,7 +23,7 @@ export default function PerDayChart({ days }: { days: DayCount[] }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold">Offres publiées par jour</h2>
         <p className="text-sm text-muted">
-          {days.length} derniers jours · {numberFormat.format(total)} offres encore visibles
+          {days.length} derniers jours · {numberFormat.format(total)} offres visibles publiées sur cette période
         </p>
       </div>
 

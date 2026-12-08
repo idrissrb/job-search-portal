@@ -177,6 +177,16 @@ def test_api_routes(client):
     assert len(client.get("/api/stats", params={"days": 14}).json()["per_day"]) == 14
 
 
+def test_stats_since_launch(client):
+    """History since the first collection counts every stored offer: expired, gone and copies included."""
+    s = client.get("/api/stats").json()
+    assert s["visible_offers"] == 3                  # visible now
+    assert s["collected_total"] == 6                 # all 6 offers of the test DB
+    assert s["collected_since"] == day(9)            # keejob:5, scraped first (seen 8 days ago + 1)
+    assert s["collected_new"] == 5                   # the 5 others were found on later days
+    assert s["duplicates_found"] == 1                # keejob:6, copy of tanitjobs:2
+
+
 def test_api_errors(client, tmp_path):
     assert client.get("/api/offers", params={"page": 0}).status_code == 422
     assert client.get("/api/offers", params={"sort": "random"}).status_code == 422

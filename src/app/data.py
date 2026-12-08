@@ -68,6 +68,7 @@ class OfferStore:
         self.offers: list[Offer] = []
         self.by_id: dict[str, Offer] = {}
         self.meta: dict = {}
+        self.history: dict = {}
         self._loaded_key = None
         self._lock = threading.Lock()   # FastAPI may call us from several threads
 
@@ -104,6 +105,14 @@ class OfferStore:
             ).fetchall()
             last_seen = conn.execute("SELECT MAX(last_seen_at) FROM offers").fetchone()[0]
             versions = Counter(r["model_version"] for r in rows if r["model_version"])
+            # history since the first collection (every offer ever stored, expired or not)
+            total, first, copies_total = conn.execute(
+                "SELECT COUNT(*), MIN(scraped_at), COALESCE(SUM(duplicate_of IS NOT NULL), 0) FROM offers"
+            ).fetchone()
+            first_day = first[:10] if first else None
+            new_since = conn.execute(
+                "SELECT COUNT(*) FROM offers WHERE substr(scraped_at, 1, 10) > ?", (first_day,)
+            ).fetchone()[0] if first_day else 0
         finally:
             conn.close()
 
@@ -134,6 +143,12 @@ class OfferStore:
             "last_update": last_seen,
             "model_version": versions.most_common(1)[0][0] if versions else None,
             "today": today.isoformat(),
+        }
+        self.history = {
+            "collected_total": total,          # offers stored since the first collection
+            "collected_since": first_day,      # date of the first collection
+            "collected_new": new_since,        # found after that first day
+            "duplicates_found": copies_total,  # copies of another offer (same site or across sites)
         }
 
 
@@ -302,6 +317,7 @@ def stats(store: OfferStore, days: int = 30) -> dict:
     main_domains = Counter(o["predicted_domain"] for o in offers)
     return {
         **store.meta,
+        **store.history,
         "by_domain": [{"value": c, "label": DISPLAY_NAMES[c], "count": main_domains.get(c, 0)} for c in CLASSES],
         "by_source": [{"value": s, "label": SOURCE_NAMES.get(s, s), "count": n}
                       for s, n in Counter(o["source"] for o in offers).most_common()],
