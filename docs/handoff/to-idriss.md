@@ -180,3 +180,7 @@ Never delete or renumber items.
   Please check the numbers of your slides and of 15-17 (they are from `reports/` and the report phases 4-5), and
   explain slides 15-17 to Dhiya: she presents them, but the teacher may ask you. To change a slide, edit
   `docs/presentation/build_deck.py` and run it (`pip install python-pptx` in a separate venv: not in our requirements).
+- [ ] **F23** 2026-12-10 — New public-facing `README.md` (PR `a/readme`): screenshot, badges, architecture diagram,
+  results table, quick start, team. README is a shared file, so please review the PR and merge it if OK
+  (check the ML numbers and your line in the Team table). Two optional repo settings only you can decide, as the
+  owner: set the repo's *Website* to https://jobsearch.tail09ac93.ts.net, and add a licence (MIT?) if you agree.
