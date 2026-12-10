@@ -151,4 +151,4 @@ Machine learning mini-project, RT4, INSAT, 2026–2027.
 | [**Idriss**](https://github.com/idrissrb) | Labels, preprocessing, models, evaluation |
 
 The interface between both halves is fixed in [`docs/DATA_CONTRACT.md`](docs/DATA_CONTRACT.md); contributor
-setup and working rules are in [`CLAUDE.md`](CLAUDE.md) and [`docs/PLAN.md`](docs/PLAN.md).
+setup and working rules are in [`docs/PLAN.md`](docs/PLAN.md).
