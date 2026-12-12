@@ -24,7 +24,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-# Same pinned versions as Fares's and Idriss's machines (CLAUDE.md "Same environment for both")
+# Same pinned versions as the development machines
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 

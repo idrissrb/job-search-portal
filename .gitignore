@@ -1,6 +1,10 @@
-# personal Claude Code context
+# local tool files and personal notes (never committed)
+CLAUDE.md
 CLAUDE.local.md
-.claude/settings.local.json
+.claude/
+docs/handoff/
+docs/STATUS_FARES.md
+docs/CLAUDE.local.example.md
 # python
 __pycache__/
 *.pyc

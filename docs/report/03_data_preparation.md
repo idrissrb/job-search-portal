@@ -103,7 +103,7 @@ Certaines catégories mélangent deux domaines. Un **titre clair** l'emporte alo
   Keejob/Tanitjobs (16 trouvées à la main : titres différents, dates à 1-3 semaines d'écart), et sans la condition sur
   le gouvernorat, **21 annonces pour deux villes différentes** auraient été fusionnées (`insights.md` point 18).
 - Les règles du contrat (v1 → v3.2.1) ont été discutées et validées par les deux membres via le dépôt
-  (`docs/handoff/`, revue de chaque pull request touchant le contrat).
+  (revue de chaque pull request touchant le contrat).
 
 ## 5. Formatage pour scikit-learn
 - `text` = titre ×3 + description (texte brut) ; `label` = code de classe stable (`info_telecom`,
