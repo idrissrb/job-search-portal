@@ -1,4 +1,4 @@
-# Déploiement sur le serveur maison (`tandhim`)
+# Déploiement sur le serveur maison (`homelab`, nommé `tandhim` jusqu'au 2026-12-12)
 
 Le portail (API FastAPI + site React compilé) et le scheduler tournent dans Docker, dans un projet Compose à part,
 **`jobsearch`**. Le site est servi par un conteneur Tailscale « sidecar » qui apparaît dans le tailnet comme une
@@ -22,7 +22,7 @@ projet compose « jobsearch »
 Le serveur fait aussi tourner **tandhim**, **messenger** (Matrix) et **camera**. Règles suivies :
 
 - **Aucun port publié** sur le serveur : 443, 8443, 8445, 8448 (déjà utilisés par `tailscale serve` du serveur)
-  restent intacts. Le portail passe par l'identité Tailscale du sidecar, pas par celle de `tandhim`.
+  restent intacts. Le portail passe par l'identité Tailscale du sidecar, pas par celle de `homelab`.
 - **Le `tailscale serve` du serveur n'est jamais modifié.**
 - **Limites** : mémoire (ts 96 Mo, portal 350 Mo, scheduler 700 Mo), CPU 0,5 maximum, `cpu_shares: 256` (priorité basse,
   comme la caméra), logs Docker plafonnés.

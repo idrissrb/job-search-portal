@@ -12,6 +12,6 @@ $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatt
     -ExecutionTimeLimit (New-TimeSpan -Minutes 15) -MultipleInstances IgnoreNew
 
 Register-ScheduledTask -TaskName 'jobsearch-sync-model' -Force `
-    -Description 'Pushes models\classifier.joblib to the home server (tandhim) when it changed. See deploy/sync-model.ps1.' `
+    -Description 'Pushes models\classifier.joblib to the home server (homelab) when it changed. See deploy/sync-model.ps1.' `
     -Action $action -Trigger @($atLogon, $every30) -Settings $settings | Out-Null
 Write-Output "Task 'jobsearch-sync-model' registered: at logon + every 30 min. Log: $env:LOCALAPPDATA\jobsearch\sync-model.log"
