@@ -7,7 +7,7 @@
 # Server off / PC offline: nothing happens, the next run retries. Log: %LOCALAPPDATA%\jobsearch\sync-model.log
 
 $ErrorActionPreference = 'Stop'
-$Server = 'fares@tandhim'
+$Server = 'fares@homelab'
 $Local = Join-Path $PSScriptRoot '..\models\classifier.joblib' | Resolve-Path -ErrorAction SilentlyContinue
 $LogDir = Join-Path $env:LOCALAPPDATA 'jobsearch'
 $Log = Join-Path $LogDir 'sync-model.log'
