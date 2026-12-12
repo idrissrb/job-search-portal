@@ -3,7 +3,7 @@
 > Réserve de points montrant notre démarche d'analyse, classés par phase CRISP-DM. Chaque point : le constat,
 > les chiffres, la source (pour le retrouver) et ce qu'il montre. **[A]** = partie Fares (collecte, pipeline,
 > portail), **[B]** = partie Idriss (modèle) — on peut citer un point [B], mais c'est Idriss qui le détaille.
-> Chiffres du 2026-11-29/30 (valeurs [B] mises à jour avec le modèle final, handoff I15). ⭐ = sélection proposée pour la présentation.
+> Chiffres du 2026-11-29/30 (valeurs [B] mises à jour avec le modèle final). ⭐ = sélection proposée pour la présentation.
 
 ---
 
@@ -33,7 +33,7 @@
    publiées, pas le trafic des visiteurs. [A] *Source : `data/raw/farojob.csv` ; figure `reports/figures/eda_over_time.png` [B].*
 7. ⭐ **169 catégories différentes pour décrire les mêmes métiers** : Keejob 35, Farojob 65, Tanitjobs 69.
    L'étude initiale en comptait 144 ; **25 catégories Tanitjobs** n'apparaissaient qu'en scrapant les offres
-   (absentes des pages de catégories). [A][B] *Source : `src/ml/labels.py`, handoff F14.*
+   (absentes des pages de catégories). [A][B] *Source : `src/ml/labels.py`.*
 8. **Plusieurs catégories par offre, parfois contradictoires** : 1,95 en moyenne sur Keejob, 1,73 sur Tanitjobs,
    1,11 sur Farojob (ex. une offre Tanitjobs à la fois « Design, Marketing, Vente, Services à la clientèle,
    Digital Marketing »). [A]
@@ -76,7 +76,7 @@
 21. **Descriptions Keejob coupées** quand elles contenaient leurs propres titres `##` : **20 offres** sans
     description → corrigé, testé, offres re-téléchargées. [A]
 22. ⭐ **Un texte entièrement en arabe était pris pour un placeholder** (« - », « N/A ») et mis à NULL → titres
-    vides. Repéré par **Idriss** en vérifiant les données (handoff I9) : bug commun aux 3 scrapers → bon exemple
+    vides. Repéré par **Idriss** en vérifiant les données : bug commun aux 3 scrapers → bon exemple
     de contrôle croisé entre les deux membres. [A][B]
 23. ⭐ **Les cookies de Farojob** : le site pose un cookie par offre consultée ; gardés, ils gonflent l'en-tête
     jusqu'à une **erreur HTTP 400 après ~300 pages** (1 744 échecs sur 2 050). Diagnostic : la même page répondait
@@ -85,7 +85,7 @@
     (règle du contrat). [A]
 25. **Un contrat de données entre les deux membres** : versions v1 → v3.2, codes de classe stables, règles écrites
     (NULL, formats de date, doublons, reclassification), et une **boîte de messages** dans le repo pour chaque
-    échange. [A][B] *Source : `docs/DATA_CONTRACT.md` (changelog), `docs/handoff/`.*
+    échange. [A][B] *Source : `docs/DATA_CONTRACT.md` (changelog).*
 
 ## 4. Modeling / Evaluation
 
@@ -103,7 +103,7 @@
 31. ⭐ **Top 2** : la classe principale est juste dans **78,5 %** des cas, mais la vraie classe est dans le **top 2
     dans 93,5 %** ; **30 des 43 erreurs** sont des « presque bonnes réponses » (vraie classe = 2ᵉ). Seuil du
     domaine secondaire 0,25 : 2ᵉ domaine sur ~10 % des offres (à 0,20 il serait plus souvent faux qu'utile, à 0,30
-    il n'apparaîtrait presque jamais). [B] *Source : handoff I12.*
+    il n'apparaîtrait presque jamais). [B]
 32. **Règles sur les titres** pour les catégories mélangées (« maintenance » → `elec_meca`, « graphic design » →
     `marketing_comm`) : macro F1 0,779 → **0,787** (modèle final), F1 d'Électricité/Mécanique **0,54 → 0,80**. [B]
 33. **Figures d'EDA et matrices de confusion** prêtes : `reports/figures/eda_*.png`, `confusion_gold.png`,
