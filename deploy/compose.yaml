@@ -1,4 +1,4 @@
-# Project "jobsearch" on the home server (tandhim): portal + scheduler + a Tailscale sidecar.
+# Project "jobsearch" on the home server (homelab, formerly tandhim): portal + scheduler + a Tailscale sidecar.
 # Start / update (from the repo root):  docker compose -f deploy/compose.yaml up -d --build
 #
 # Rules for living next to the other projects (tandhim, messenger, camera):
