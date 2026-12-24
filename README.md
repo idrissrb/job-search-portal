@@ -30,7 +30,7 @@ duplicates and shows everything in one searchable portal.
 
 ## Highlights
 
-- **~3,800 live offers** from 3 sites, plus an archive of 4,500+ older offers used for training.
+- **3,500+ live offers** from 3 sites, plus an archive of 4,500+ older offers used for training.
 - **The model beats the labels it learned from**: macro F1 **0.79** on 200 hand-checked offers, against **0.58**
   for the sites' own categories (weak supervision: the sites' errors are scattered, the good examples agree).
 - **Fully automatic**: a full scrape every night, quick refreshes at 09:00, 15:00 and 21:00 (Tunis time),
